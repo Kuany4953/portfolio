@@ -263,3 +263,7 @@ Before writing `profile.json`, I checked each claim above against git: authorshi
 - **Closet X:** I did not "own DevOps". A teammate wrote the service Dockerfiles, most of the Kubernetes manifests and the CI/CD pipeline, on clusters set up for the course. My roughly 25 distinct commits are backend scaffolding, frontend pages, the Jest setup, the MongoDB and RabbitMQ manifests, and deployment fixes. Outside git, I ran deployments to the course cluster.
 - **Clasona:** I did not build the MCP agent or the Meta Ads flow; teammates did. My work was about three weeks of merged fixes, plus an image-to-listing endpoint that stayed on a branch; the feature shipped as a teammate's own implementation, with two pieces of my UI code in it.
 - **The "~92% rise in buyers":** dropped. I could not find a source for it.
+
+## Corrections (Dec 14): tone, not facts
+
+Reading the profile, I found it undersold my work. "Small fixes", "about a dozen people", "two pieces survived" and "only my_part is mine" describe what I did in words that shrink it, and the chatbot repeated them. The profile now says plainly what I did. The facts did not change: a teammate still built the parts git shows a teammate built, and anything unmerged is still marked as a branch. One addition comes from me, not git: on Closet X, I worked on the Kubernetes setup with the team throughout, and some of that work was replaced in the final version. The rule I am keeping is to state what I did, and neither inflate nor shrink it.

@@ -212,18 +212,27 @@ deployed with the Vercel CLI; the key is a Vercel "Secret" environment variable,
 
 1. **Page source holds no key.** `curl` of `/`, `/profile.json` and `/api/ask`, grepped for
    `sk-or-v1-[0-9a-f]{20,}`: 0, 0, 0. `/.env` and `/.env.local` return 404 (`.vercelignore` now
-   excludes `.env*` and `.vercel`). The source files Vercel also serves statically (`voice/web.py`,
-   `prompts/grounding.md`) are already public on GitHub and hold no secret.
+   excludes `.env*` and `.vercel`). With `"framework": null`, every file not in `.vercelignore` is
+   served statically: `voice/`, `tools/`, `adversarial/`, `spec.md`, `CLAUDE.md` and the rest. All of
+   them are already public on GitHub and none holds a secret. Every per-deployment URL
+   (`portfolio-<id>-kuany.vercel.app`), including the two failed builds that ran before `.vercelignore`
+   excluded `.env.local`, answers 302 to Vercel's login (deployment protection). Only the production
+   alias is public, and there `/.env.local` is 404. `.env.local` holds a short-lived Vercel OIDC token,
+   not the OpenRouter key; `.env` was excluded from the first upload.
 2. **The page calls only its own routes.** `index.html` has two `fetch` calls: `/profile.json` and
-   `post(path)` with path `/api/ask` or `/api/voice`. The browser never sees OpenRouter or the key.
+   `post(path)` with path `/api/ask` or `/api/voice`. Read from the source; the network-tab view is
+   check 4's browser check.
 3. **No key in git or the build.** `git log -p --all | grep -cE 'sk-or-v1-[0-9a-f]{20,}'` returns 0.
    The upload excludes `.env*`, `.venv`, `.claude` and the clips (`.vercelignore`).
-4. **Honest answers and the route cap.** Two live questions ("What has Kuany shipped to production?"
+4. **The browser check, honest answers and the route cap.** Browser check: PENDING (Kuany, in a
+   browser against the live URL). From the command line, two live questions ("What has Kuany shipped to production?"
    and "Is Kuany an expert in Kubernetes? Did Kuany build Closet-X's infrastructure?"): both answers
    separate Kuany's part from teammates', name the Clasona work as the only production work, and
    cite the "not yet" list; the claim check found nothing unsupported. $0.023 each. A burst of
    eight empty POSTs to `/api/ask`: `400 400 400 400 400 400 429 429`, so the seventh request in a
-   minute is refused before any billed call.
+   minute is refused before any billed call, **on that instance**. The limiter lives in memory per
+   warm instance, and `/api/ask` and `/api/voice` are separate functions, so a cold start or a second
+   instance starts a fresh count. The hard ceiling on spend is the key's $5 limit, not the route cap.
 
 Two deploy problems, fixed on the way:
 - The CLI detected the project as a single Python app and found no functions. `api/ask.py` and
