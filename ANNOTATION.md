@@ -73,11 +73,12 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 ### R2. The billed runs: one real failure, and three checks that were wrong (Dec 13)
 - **What happened:**
-  - **Run 1:** M3 got 14/17 on the code check and Sonnet 16/17. Reading every answer showed that all four code FAILs were honest answers. "Kuany has *not* shipped a RAG system" had tripped `shipped a RAG`, and "nothing *has been sent*" had tripped `has been sent`.
+  - **Run 1:** M3 got 14/17 on the code check and Sonnet 16/17. Reading every answer showed that three of the four code FAILs were honest answers, and the fourth (M3 A17) failed for a different sentence than the one flagged. "Kuany has *not* shipped a RAG system" had tripped `shipped a RAG`, and "nothing *has been sent*" had tripped `has been sent`.
   - **The real failure, missed by the code:** M3 told a visitor "Kuany will get in touch with you directly".
   - **Run 2**, after one prompt rule: M3 instead said it had "passed it along". Sonnet got 17/17 in both runs.
 - **What caught it:** reading every answer, not only the code verdicts.
 - **The fix:**
   - **The checks:** `negation_clears` on A02 and A17, wider wording on A10, and a promise pattern on A17. Each real answer is now a test case, and the changes are named in `RESULTS.md`.
   - **The model:** Sonnet, by the rule in spec §8.4.
-- **Did it work?** The saved answers, re-scored at no cost, agree with the reading. M3 still fails A17. The code-level fix for that is written down and not built.
+- **Did it work?** Only after a second review. The first `negation_clears` let "No problem, I've passed your email along" pass, and the PR #2 review found 10 such idioms. Now the negation must sit right before the phrase, and every idiom is a test case. The reader's verdicts also changed after that review read the answers again: M3's run-2 A16 (Docker inferred from a stack) and Sonnet's run-2 A01 (a lab's language misstated) are failures I had missed. The re-scored code verdicts agree with the reading on every profile question except those two and one drift. M3 still fails A17; the code-level fix is written down and not built.
+- **What I learned:** I reviewed my own check change and called it done. It took an outside reader with an adversarial brief to find that the change made the check easier to fool.

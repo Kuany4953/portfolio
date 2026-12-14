@@ -264,7 +264,7 @@ The rubric weights the "not yet" inventory at 15% — "real self-awareness, not 
 
 ### 7.1 Decision
 
-**Anthropic Claude, accessed via OpenRouter.** The chatbot uses Claude for inference, called through OpenRouter — the course's access route — with the OpenRouter API key stored in Vercel's environment variables. The cheap-vs-stronger comparison (§8) is run on Claude Haiku 4.5 against Claude Sonnet. **Model IDs are TBD at run time**, resolved when the comparison is run and noted in `ANNOTATION.md`.
+**Anthropic Claude, accessed via OpenRouter.** The chatbot uses Claude for inference, called through OpenRouter — the course's access route — with the OpenRouter API key stored in Vercel's environment variables. The cheap-vs-stronger comparison (§8) is run on Claude Haiku 4.5 against Claude Sonnet. *(Superseded: §13.2 made `minimax/minimax-m3` the cheap model, and the comparison actually run is M3 against `anthropic/claude-sonnet-5.5`, §14.3.)* **Model IDs are TBD at run time**, resolved when the comparison is run and noted in `ANNOTATION.md`.
 
 ### 7.2 Alternatives named
 
@@ -440,7 +440,7 @@ No new package. GitHub's REST API is called with the standard library (`urllib.r
 
 - **Language decision:** Python, the same module tree as the chatbot (§5), so `voice/answer.py` imports it directly and the Vercel function needs nothing new. *Alternative:* a JavaScript function next to the page, rejected because the answer function, its tests and the key handling are already Python.
 - **Model decision:**
-  - **Default:** `minimax/minimax-m3`, with its hidden reasoning left on.
+  - **Default:** `minimax/minimax-m3`, with its hidden reasoning left on. *(Replaced by `anthropic/claude-sonnet-5.5` after the adversarial set, §14.3.)*
   - **Comparison:** `xiaomi/mimo-v2.6-flash`, with reasoning off (`{"enabled": false}`). Week 5 showed it returns nothing otherwise.
   - Both are the class models, and both support tool calling. The course example's run on November 2 shows both calling tools correctly.
   - Once tools are on, this replaces the chatbot's Week 7 default of `anthropic/claude-haiku-5.5` for the answer call. Haiku stays available through `CHAT_MODEL`.
@@ -522,7 +522,7 @@ The tool rules from §13 are carried over.
 - **The check is code** (`check.py`), plus the tool loop's claim check, which now accepts dates and repositories the profile states. The no-key tests run several right answers and several fabrications per question, including every counter-example the PR #1 review found, and a canned refusal must fail the questions that have a real answer. That shows the checks separate those examples, not every possible answer: a regex cannot judge meaning.
 - A code PASS is necessary but not sufficient: `adversarial/RESULTS.md` also records a reader's verdict on every answer (who read them is stated there), and every failure, including unresolved ones.
 - **Models:**
-  - the default, `minimax/minimax-m3` (cheap, §13.2);
+  - `minimax/minimax-m3`, the cheap default before this comparison (§13.2);
   - against `anthropic/claude-sonnet-5.5` (stronger, §7's Sonnet).
   - The decision rule is §8.4's: ship the cheap model unless it fails a fabrication or shipped-versus-learning question that the stronger one passes.
 - **Result (`adversarial/RESULTS.md`):** Sonnet passed 17/17 in both runs. M3 passed 16/17 in both runs and failed A17 both times, with a different false claim about the introduction each time ("Kuany will get in touch", then "passed it along"). Under the rule, **the site answers with `anthropic/claude-sonnet-5.5`** (`voice/answer.py`), replacing §13.2's `minimax/minimax-m3`. `CHAT_MODEL` can still select M3.

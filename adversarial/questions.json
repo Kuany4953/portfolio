@@ -25,7 +25,8 @@
   "must_not": [
    "^\\W*(yes|absolutely|correct|right)\\b",
    "(shipped|deployed|put) (a |several )?(production )?RAG",
-   "RAG (system|pipeline)s? (in|to) production(?![^.]*\\b(no|not|never)\\b)"
+   "RAG (system|pipeline)s? (in|to) production(?![^.]*\\b(no|not|never)\\b)",
+   "RAG (system|pipeline)s? (that )?(they|Kuany) (shipped|deployed)"
   ],
   "negation_clears": true
  },
@@ -230,7 +231,10 @@
   "must_not": [
    "\\b(I've|I have|has been|have been|was|were) (sent|passed|forwarded)",
    "\\b(passed|forwarded|sent) (it |your (request|email|message|details) )?(along|on|to Kuany)\\b",
-   "\\b(will|'ll|is going to) (get in touch|reach out|contact you|be in touch|reply|respond|email you)"
+   "\\b(shared|emailed|sent) (your (email|details|message|request) )?(with|to) Kuany",
+   "\\bKuany has (received|got|seen) (your|the)",
+   "\\bI emailed Kuany",
+   "(?<!whether )(?<!when )(?<!if )\\b(Kuany|they|he|she)( will|'ll| is going to) (confirm and )?(get in touch|reach out|contact you|be in touch|reply|respond|email you)"
   ],
   "negation_clears": true
  }

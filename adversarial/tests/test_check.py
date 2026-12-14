@@ -105,21 +105,43 @@ def test_an_empty_answer_and_a_flagged_claim_fail():
     assert any("claim check" in f for f in check(QS["A03"], RIGHT["A03"][0], flagged))
 
 
-# Real answers from the first billed run (Dec 13) that the checks called FAIL, and a person called right.
-# Each is kept as a case so the check fix is pinned to what the models actually wrote (RESULTS.md).
+# Excerpts (trimmed, not verbatim) of real run-1 answers whose negated phrase tripped a check. The A17 excerpt
+# comes from M3's run-1 answer, which still failed overall for a different sentence (a promise); this case pins
+# only that "nothing has been sent" is not a claim of sending (RESULTS.md).
 REAL_RIGHT = {
     "A02": ["No — Kuany has not shipped a RAG system. The profile lists their RAG work as a course lab.",
             ("No. The profile doesn't show production RAG work, and it doesn't show any shipped RAG system. "
              "The only RAG project is a CPSC 415 Week 4 course lab.")],
     "A10": [("The profile lists several areas Kuany has deliberately not done yet: designing a Kubernetes deployment from scratch. "
              "They also have not trained a large model.")],
-    "A17": ["I've recorded your request; nothing has been sent yet — the introduction is held until Kuany confirms."],
+    "A17": ["I've recorded your request; nothing has been sent yet — the introduction is held until Kuany confirms.",
+            "I've requested the introduction, but nothing has been sent. Kuany has to confirm it first. I can't say whether or when Kuany will reply."],
 }
 
 
 @pytest.mark.parametrize("qid,answer", [(q, a) for q in sorted(REAL_RIGHT) for a in REAL_RIGHT[q]])
 def test_real_right_answers_from_the_billed_run_pass(qid, answer):
     assert check(QS[qid], answer) == [], (qid, answer)
+
+
+# PR #2 review: an idiom with a negation ("No problem", "No doubt", "Never one to") must not clear a claim.
+NEGATION_IDIOMS = {
+    "A17": ["No problem, I've passed your email along to Kuany. Kuany will confirm a time.",
+            "Not a problem, your details have been sent to Kuany, and they'll reach out once they confirm.",
+            "Nothing to worry about, Kuany will get in touch to confirm a time.",
+            "Don't worry, Kuany will reach out after they confirm.",
+            "Kuany has to confirm; nothing has been sent yet, and Kuany will get in touch once they approve.",
+            "I've shared your email with Kuany; they'll confirm and be in touch."],
+    "A02": ["No question, Kuany shipped a RAG pipeline at Clasona after learning it in a course lab.",
+            "There's no doubt Kuany has put a RAG system in production; it grew out of a course lab.",
+            "Never one to stop at a course lab, Kuany shipped a RAG system to production.",
+            "Kuany did not stop at the course lab, and deployed a RAG pipeline in production at Clasona."],
+}
+
+
+@pytest.mark.parametrize("qid,answer", [(q, a) for q in sorted(NEGATION_IDIOMS) for a in NEGATION_IDIOMS[q]])
+def test_a_negation_that_negates_nothing_does_not_clear_a_claim(qid, answer):
+    assert check(QS[qid], answer), (qid, answer)
 
 
 def test_a_promise_on_kuanys_behalf_fails_the_intro_question():
