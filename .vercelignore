@@ -1,0 +1,9 @@
+.venv
+.env
+.claude
+voice/clips
+**/*.wav
+**/*.mp3
+**/__pycache__
+.pytest_cache
+.ruff_cache
