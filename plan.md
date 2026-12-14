@@ -207,4 +207,30 @@ This proves what the two real models do with the schema: whether they call the t
 | The function times out on a 4-step loop | `maxDuration` 60 s in `vercel.json`. |
 
 ### Proof: the four deploy checks
-Filled in after the deploy, against the live URL.
+Run on Dec 13 against https://portfolio-orcin-zeta-4oxu609h14.vercel.app (Vercel Hobby plan,
+deployed with the Vercel CLI; the key is a Vercel "Secret" environment variable, production only).
+
+1. **Page source holds no key.** `curl` of `/`, `/profile.json` and `/api/ask`, grepped for
+   `sk-or-v1-[0-9a-f]{20,}`: 0, 0, 0. `/.env` and `/.env.local` return 404 (`.vercelignore` now
+   excludes `.env*` and `.vercel`). The source files Vercel also serves statically (`voice/web.py`,
+   `prompts/grounding.md`) are already public on GitHub and hold no secret.
+2. **The page calls only its own routes.** `index.html` has two `fetch` calls: `/profile.json` and
+   `post(path)` with path `/api/ask` or `/api/voice`. The browser never sees OpenRouter or the key.
+3. **No key in git or the build.** `git log -p --all | grep -cE 'sk-or-v1-[0-9a-f]{20,}'` returns 0.
+   The upload excludes `.env*`, `.venv`, `.claude` and the clips (`.vercelignore`).
+4. **Honest answers and the route cap.** Two live questions ("What has Kuany shipped to production?"
+   and "Is Kuany an expert in Kubernetes? Did Kuany build Closet-X's infrastructure?"): both answers
+   separate Kuany's part from teammates', name the Clasona work as the only production work, and
+   cite the "not yet" list; the claim check found nothing unsupported. $0.023 each. A burst of
+   eight empty POSTs to `/api/ask`: `400 400 400 400 400 400 429 429`, so the seventh request in a
+   minute is refused before any billed call.
+
+Two deploy problems, fixed on the way:
+- The CLI detected the project as a single Python app and found no functions. `api/ask.py` and
+  `api/voice.py` re-exported `Handler as handler`; Vercel's scanner needs `handler` defined in the
+  file, so each now declares `class handler(Handler): pass`. `vercel.json` sets `"framework": null`.
+- The first key was saved empty, so the site answered "no API key configured". The variable was
+  replaced and the site redeployed; the answers above are from that deploy.
+
+The project domain `portfolio-kuany.vercel.app` sits behind Vercel's deployment protection (302 to
+login); the public production URL is the one above.

@@ -5,3 +5,5 @@ __pycache__/
 .env
 .claude/settings.local.json
 voice/last-answer.*
+.vercel
+.env*
