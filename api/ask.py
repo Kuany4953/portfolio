@@ -4,4 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "voice"))
 
-from web import Handler as handler  # noqa: F401 - Vercel looks for a class named `handler`
+from web import Handler
+
+
+class handler(Handler):  # Vercel's scanner needs `handler` defined in this file
+    pass

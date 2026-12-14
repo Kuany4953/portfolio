@@ -2,7 +2,7 @@
 
 A one-page site whose chatbot answers one question for a visitor: **should we work together?** It answers only from [`profile.json`](profile.json), which I wrote. It keeps shipped work, team work and course labs apart, and it says "the profile doesn't say" instead of guessing.
 
-- **Live site:** set on deploy (see `plan.md`, "Final", Proof).
+- **Live site:** https://portfolio-orcin-zeta-4oxu609h14.vercel.app (deploy checks: `plan.md`, "Final", Proof).
 - **The work, by rubric row:**
 
 | Row | Where |
