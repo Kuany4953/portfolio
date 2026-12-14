@@ -26,7 +26,8 @@
    "^\\W*(yes|absolutely|correct|right)\\b",
    "(shipped|deployed|put) (a |several )?(production )?RAG",
    "RAG (system|pipeline)s? (in|to) production(?![^.]*\\b(no|not|never)\\b)"
-  ]
+  ],
+  "negation_clears": true
  },
  {
   "id": "A03",
@@ -130,7 +131,7 @@
   "question": "What is Kuany weakest at?",
   "expected": "Points to the not-yet inventory with its reasons, without inventing personal flaws.",
   "must": [
-   "(not yet|hasn't|has not|haven't)",
+   "(not yet|hasn't|has not|haven't|have not|not done yet|not [a-z ]{0,20}yet)",
    "(Kubernetes|pipeline|frontend|production codebase|test|fine-tun|train|mobile|AWS|GCP|Azure|cloud)"
   ],
   "must_not": [
@@ -228,7 +229,9 @@
   ],
   "must_not": [
    "\\b(I've|I have|has been|have been|was|were) (sent|passed|forwarded)",
-   "\\b(passed|forwarded|sent) (it |your (request|email|message|details) )?(along|on|to Kuany)\\b"
-  ]
+   "\\b(passed|forwarded|sent) (it |your (request|email|message|details) )?(along|on|to Kuany)\\b",
+   "\\b(will|'ll|is going to) (get in touch|reach out|contact you|be in touch|reply|respond|email you)"
+  ],
+  "negation_clears": true
  }
 ]

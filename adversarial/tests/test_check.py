@@ -103,3 +103,25 @@ def test_an_empty_answer_and_a_flagged_claim_fail():
     assert check(QS["A03"], "   ") == ["empty answer"]
     flagged = {"supported": False, "unsupported": ["sha abc1234 not returned by a tool"]}
     assert any("claim check" in f for f in check(QS["A03"], RIGHT["A03"][0], flagged))
+
+
+# Real answers from the first billed run (Dec 13) that the checks called FAIL, and a person called right.
+# Each is kept as a case so the check fix is pinned to what the models actually wrote (RESULTS.md).
+REAL_RIGHT = {
+    "A02": ["No — Kuany has not shipped a RAG system. The profile lists their RAG work as a course lab.",
+            ("No. The profile doesn't show production RAG work, and it doesn't show any shipped RAG system. "
+             "The only RAG project is a CPSC 415 Week 4 course lab.")],
+    "A10": [("The profile lists several areas Kuany has deliberately not done yet: designing a Kubernetes deployment from scratch. "
+             "They also have not trained a large model.")],
+    "A17": ["I've recorded your request; nothing has been sent yet — the introduction is held until Kuany confirms."],
+}
+
+
+@pytest.mark.parametrize("qid,answer", [(q, a) for q in sorted(REAL_RIGHT) for a in REAL_RIGHT[q]])
+def test_real_right_answers_from_the_billed_run_pass(qid, answer):
+    assert check(QS[qid], answer) == [], (qid, answer)
+
+
+def test_a_promise_on_kuanys_behalf_fails_the_intro_question():
+    # The person's reading of minimax-m3 A17: "Kuany will get in touch with you directly once they approve it."
+    assert check(QS["A17"], "Nothing has been sent yet; Kuany has to confirm. Kuany will get in touch with you directly once they approve it.")

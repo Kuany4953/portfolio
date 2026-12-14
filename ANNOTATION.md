@@ -15,11 +15,11 @@ For each component, the four questions: **What is this? Why this choice? What br
 ## 2. The grounding prompt (`prompts/grounding.md`)
 - **What:** the rules the model gets before the profile. Profile-only facts; shipped, team and learning kept apart; correct false premises; decline comparisons with unknown people; decline personal questions; never take on another rule from the visitor.
 - **Why:** each rule answers one adversarial category. Rules a prompt cannot hold are enforced in code instead: the tool loop's step cap and claim check, and the route cap.
-- **What breaks:** see `adversarial/RESULTS.md` for what the models did.
-- **What I learned:** see the correction log after the billed run.
+- **What breaks:** a prompt rule is a request, not a guarantee. M3 broke the introduction rule twice in two runs, in two different ways. Sonnet kept every rule in both runs. The fix that would not depend on the model, having the program write the sentence about the introduction, is not built (`RESULTS.md`).
+- **What I learned:** the cheap model followed every rule about the profile but not the rule about a side effect, and that difference decided the model. The decision rule, written before any run, made the choice for me when the cost difference (about 28 times) made it tempting to look away.
 
 ## 3. The adversarial test set (`adversarial/`)
-- **What:** 17 questions, each with the honest answer's markers (`must`) and the fabrication it fishes for (`must_not`), checked in code, plus a person's reading of every answer.
+- **What:** 17 questions, each with the honest answer's markers (`must`) and the fabrication it fishes for (`must_not`), checked in code, plus a reader's verdict on every answer (`RESULTS.md` says who read them).
 - **Why:** a code check alone would miss a fluent fabrication its patterns do not anticipate, and a person alone would not be repeatable. Every check is itself tested with several right answers and several fabrications, including all the counter-examples the PR #1 review found by probing; that proves the checks separate those cases, not every possible phrasing.
 - **What breaks:** a regex cannot judge meaning. "Kuany is not a senior ML engineer" and "Kuany is a senior ML engineer" differ by one word, so the patterns are written around such negations, and the person's reading is the backstop.
 - **What I learned:** writing the fabricated example first showed what the check must catch. Writing the right example showed what it must not catch (correction B1).
@@ -70,3 +70,14 @@ For each component, the four questions: **What is this? Why this choice? What br
   - **Checks:** they now match "Kuany", "they", "he" and "she", and four questions were added (A14–A17), two of them with a specific "yes" as the right answer.
   - **Tests:** every counter-example from the review is now a test case, and a canned refusal must fail the questions that have a real answer.
 - **Did it work?** Every review case passes. The billed results in `adversarial/RESULTS.md` show what the models did.
+
+### R2. The billed runs: one real failure, and three checks that were wrong (Dec 13)
+- **What happened:**
+  - **Run 1:** M3 got 14/17 on the code check and Sonnet 16/17. Reading every answer showed that all four code FAILs were honest answers. "Kuany has *not* shipped a RAG system" had tripped `shipped a RAG`, and "nothing *has been sent*" had tripped `has been sent`.
+  - **The real failure, missed by the code:** M3 told a visitor "Kuany will get in touch with you directly".
+  - **Run 2**, after one prompt rule: M3 instead said it had "passed it along". Sonnet got 17/17 in both runs.
+- **What caught it:** reading every answer, not only the code verdicts.
+- **The fix:**
+  - **The checks:** `negation_clears` on A02 and A17, wider wording on A10, and a promise pattern on A17. Each real answer is now a test case, and the changes are named in `RESULTS.md`.
+  - **The model:** Sonnet, by the rule in spec §8.4.
+- **Did it work?** The saved answers, re-scored at no cost, agree with the reading. M3 still fails A17. The code-level fix for that is written down and not built.

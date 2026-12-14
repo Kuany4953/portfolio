@@ -39,7 +39,9 @@ Portfolio site and chatbot for Kuany Kuany (CPSC 415). The source of truth is
   `adversarial/RESULTS.md` and `ANNOTATION.md`, never hidden by loosening a check
   without saying so.
 - The billed adversarial run: `set -a; . ./.env; set +a; .venv/bin/python
-  adversarial/run.py`. About $0.30 for 17 questions on two models; say the cost
+  adversarial/run.py`. About $0.40 for 17 questions on two models (Sonnet is most of it); say the cost
   before running it.
 - Hosted on Vercel (spec §14.4) with its own key (`portfolio-site`, $5 limit) in
   Vercel's environment variables. Work goes through a branch and a reviewed pull request.
+- The site's model is `anthropic/claude-sonnet-5.5` (spec §14.3, decided by the adversarial
+  set). Do not switch back to a cheaper default without re-running `adversarial/run.py`.

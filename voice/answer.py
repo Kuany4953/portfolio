@@ -20,7 +20,7 @@ from tools.tool_loop import MAX_STEPS, run
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE_PATH = ROOT / "profile.json"
 RULES_PATH = ROOT / "prompts" / "grounding.md"
-CHAT_MODEL = os.environ.get("CHAT_MODEL", "minimax/minimax-m3")
+CHAT_MODEL = os.environ.get("CHAT_MODEL", "anthropic/claude-sonnet-5.5")     # spec §14.3; was minimax-m3 (§13.2)
 
 SPOKEN = """
 This answer will be read aloud: at most three sentences, plain text, no markdown, no lists, no URLs."""
