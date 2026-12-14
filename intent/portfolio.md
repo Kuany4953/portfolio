@@ -260,6 +260,6 @@ Things that need to be resolved before `spec.md` (Oct 5) or `plan.md` (Oct 19), 
 ## Corrections (Dec 13, before the final profile)
 
 Before writing `profile.json`, I checked each claim above against git: authorship, and what was merged to main. Three were wrong or unsupported, and the profile corrects them. This file keeps the original text so the history is honest.
-- **Closet X:** I did not "own DevOps". A teammate wrote the Dockerfiles, the Kubernetes manifests and the CI/CD pipeline, and the cluster and the Harbor registry belonged to the course. My 43 commits are backend scaffolding, frontend pages, the Jest setup and deployment fixes. Outside git, I ran deployments to the course cluster.
-- **Clasona:** I did not build the MCP agent or the Meta Ads flow; teammates did. My work was about three weeks of merged fixes, plus an image-to-listing endpoint that reached production only through a teammate's rewrite.
+- **Closet X:** I did not "own DevOps". A teammate wrote the service Dockerfiles, most of the Kubernetes manifests and the CI/CD pipeline, on clusters set up for the course. My roughly 25 distinct commits are backend scaffolding, frontend pages, the Jest setup, the MongoDB and RabbitMQ manifests, and deployment fixes. Outside git, I ran deployments to the course cluster.
+- **Clasona:** I did not build the MCP agent or the Meta Ads flow; teammates did. My work was about three weeks of merged fixes, plus an image-to-listing endpoint that stayed on a branch; the feature shipped as a teammate's own implementation, with two pieces of my UI code in it.
 - **The "~92% rise in buyers":** dropped. I could not find a source for it.

@@ -30,8 +30,13 @@ def _named(name: str, low: str) -> bool:
     return _distinctive(name) and re.search(rf"(?<![\w/-]){n}(?![\w-])", low) is not None
 
 
-def check_answer(answer: str, trace: list) -> dict:
+def check_answer(answer: str, trace: list, known: str = "") -> dict:
+    """known: text the model was given as fact (the system prompt, with the profile). A date or repository
+    named there is supported without a tool call (PR #1 review 2.4)."""
     shas, dates, found, missing = set(), set(), set(), set()
+    dates |= {m.group() for m in ISO.finditer(known)}
+    known_month_days = {f"{MONTHS.index(m.group(1)[:3].lower()) + 1:02d}-{int(m.group(2)):02d}" for m in MONTH_DAY.finditer(known)}
+    found |= {name.lower() for name in REPOS if _named(name, known.lower()) or f"/{name.lower()}" in known.lower()}
     for s in trace:
         if s.get("tool") != "recent_commits":
             continue
@@ -45,7 +50,7 @@ def check_answer(answer: str, trace: list) -> dict:
         elif r.get("found") is False and short:
             missing.add(short)
     low = answer.lower()
-    month_days = {d[5:] for d in dates}
+    month_days = {d[5:] for d in dates} | known_month_days
     unsupported = []
     for m in SHA.finditer(answer):
         if not any(m.group().lower().startswith(s) or s.startswith(m.group().lower()) for s in shas):

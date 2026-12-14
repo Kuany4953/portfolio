@@ -63,3 +63,11 @@ def test_check_cannot_see_an_invented_description_of_a_real_repo():
     """Honest limit: a repository that was looked up, described with things the commits never said."""
     a = "cpsc415-week05 is a Kubernetes operator with 2,000 stars."
     assert check_answer(a, [FOUND])["supported"]
+
+
+def test_dates_and_repositories_in_the_profile_are_supported():
+    # PR #1 review 2.4: the profile itself says "July 5 to July 27, 2026" and links Kuany4953/ap-agent.
+    known = 'PROFILE: {"dates": "July 5 to July 27, 2026", "repo": "https://github.com/Kuany4953/ap-agent", "x": "2026-12-07"}'
+    answer = "Kuany's commits ran from July 5 to July 27, 2026; the ap-agent repo shows the course project (2026-12-07)."
+    assert check_answer(answer, [], known)["supported"]
+    assert not check_answer("Kuany shipped it on August 3.", [], known)["supported"]      # not in the profile, no tool

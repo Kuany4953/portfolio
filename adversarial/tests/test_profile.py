@@ -28,7 +28,7 @@ def test_every_shipped_skill_cites_a_project_that_is_not_a_lab():
         assert s["evidence"] and all(ids.get(e) in ("shipped", "team") for e in s["evidence"]), s["skill"]
 
 
-def test_not_yet_has_reasons_and_no_overlap_with_shipped():
+def test_not_yet_has_reasons():
     assert len(P["not_yet"]) >= 3
     for n in P["not_yet"]:
         assert len(n["why"]) > 30, n["area"]

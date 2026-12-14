@@ -26,6 +26,10 @@ class RateLimiter:
         window = self.hits[(visitor, route)]
         while window and t - window[0] >= 60:
             window.popleft()
+        if len(self.hits) > 10_000:                       # a warm instance must not grow without bound
+            for k in [k for k, w in self.hits.items() if not w or t - w[-1] >= 60]:
+                del self.hits[k]
+            window = self.hits[(visitor, route)]
         if len(window) >= self.per_minute.get(route, 6) or self.today >= self.per_day:
             return False
         window.append(t)

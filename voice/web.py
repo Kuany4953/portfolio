@@ -61,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/"):
             return self.send_json(405, {"error": "POST only"})
-        is_profile = self.path == "/profile.json"
+        is_profile = self.path.split("?")[0] == "/profile.json"
         body = (PROFILE if is_profile else PAGE).read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", "application/json" if is_profile else "text/html; charset=utf-8")
