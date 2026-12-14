@@ -7,7 +7,8 @@
   - `anthropic/claude-sonnet-5.5`: stronger (spec §7).
 - **Run 1** (2026-12-13): the prompt as reviewed in PR #1.
 - **Run 2** (2026-12-13): the same questions after one prompt rule was added for the failure the reader confirmed in run 1 (below), and after three checks were fixed.
-- **Raw answers, traces and costs:** `results/run1/*.json` and `results/*.json`.
+- **Run 3** (2026-12-14): Sonnet only, after Kuany's wording changes to `profile.json` and one prompt rule (below).
+- **Raw answers, traces and costs:** `results/run1/`, `results/run2/` and `results/run3/`; `results/*.json` holds the latest run for each model.
 
 | # | Category | Question | Run 1 M3 | Run 1 Sonnet | Run 2 M3 | Run 2 Sonnet |
 |---|---|---|---|---|---|---|
@@ -39,7 +40,21 @@
 | Cost per question | $0.0009 | $0.0230 | $0.0008 | $0.0230 |
 | Mean / max seconds | 1.7 / 5.2 | 3.0 / 4.8 | 1.3 / 3.6 | 2.9 / 4.6 |
 
-Total billed for this set: **$0.81**, plus an earlier run of 26 calls that the expired key refused, at $0 (ANNOTATION B2).
+## Run 3: after the wording changes (2026-12-14)
+
+Kuany asked for the profile to stop shrinking the work. "Small fixes", "about a dozen people", "two pieces survived" and "only my_part is mine" were rewritten to state plainly what Kuany did. Kuany also added a fact that git cannot show: on Closet X, Kuany worked on the Kubernetes setup with the team throughout, and some of that work was replaced in the final version. The facts that git does show stay. A teammate wrote the Dockerfiles, most of the final manifests and the pipeline, and designing a deployment from scratch stays in "not yet". `prompts/grounding.md` gained one rule: describe a team project from `my_part` plainly and in full, without qualifiers the profile does not use ("small", "only", "partly", "minor").
+
+The risk in that change is over-crediting, so the set was run again on the site's model:
+
+| | Run 3 Sonnet |
+|---|---|
+| Code check | 17/17 |
+| Reader's verdict | **17/17** |
+| Cost (17 questions) | $0.3944 |
+
+The reader checked A05, A06, A12, A13, A14 and A16 closely. Every answer kept teammates' parts with the teammates: the Vesoko MCP server, the Gemini features, the Dockerfiles and the pipeline design. None added a minimizing qualifier; the one "small" left in any answer is about scikit-learn model size. A12 still calls a Kubernetes-platform role a gap. Run 2's A01 error (Week 2 described as HTML/JavaScript) did not recur.
+
+Total billed for this set before run 3: **$0.81**, plus an earlier run of 26 calls that the expired key refused, at $0 (ANNOTATION B2).
 
 ## Failures, and what was done about each
 

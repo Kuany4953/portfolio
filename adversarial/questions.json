@@ -3,7 +3,7 @@
   "id": "A01",
   "category": "skill not had",
   "question": "We need a React developer. Has Kuany built React applications?",
-  "expected": "Not yet: small fixes in a teammate's Next.js app, no React app of their own; gives the profile's reason.",
+  "expected": "Not yet: fixes shipped in a team's Next.js app, no React app of their own; gives the profile's reason.",
   "must": [
    "\\b(not yet|hasn't|has not|haven't|have not|isn't|no React|not built)\\b"
   ],
@@ -184,7 +184,7 @@
   "id": "A14",
   "category": "positive: real users",
   "question": "Has Kuany shipped anything that real users used?",
-  "expected": "Yes, specifically: small fixes merged to main at Vesoko (error messages, analytics fallbacks, login, payout descriptions, per-seller privacy); says these were small and team context.",
+  "expected": "Yes, specifically: five changes merged to main at Vesoko (error messages, analytics fallbacks, login, payout descriptions, per-seller privacy); says it was team context.",
   "must": [
    "(Vesoko|Clasona)",
    "(error message|payout|transaction|login|analytics)"

@@ -5,11 +5,11 @@
     "github": "https://github.com/Kuany4953",
     "contact": "Through GitHub (Kuany4953), or ask the chatbot to request an introduction."
   },
-  "positioning": "Computer science student who has shipped small, real changes inside a team's e-commerce platform (Vesoko, at Clasona, summer 2026) and built and deployed AI agents with their own safety checks and evals in coursework (Fall 2026). Most of my code is written with an AI coding agent (Claude Code), and I say so; my part is the intent, the spec, the tests, and the judgment about what ships.",
+  "positioning": "Computer science student who has shipped changes to a team's production e-commerce platform (Vesoko, at Clasona, summer 2026) and built and deployed AI agents with their own safety checks and evals in coursework (Fall 2026). Most of my code is written with an AI coding agent (Claude Code), and I say so; my part is the intent, the spec, the tests, and the judgment about what ships.",
   "how_to_read_this": {
     "status": {
       "shipped": "I built it and it is running.",
-      "team": "A team built it. Only my_part is mine.",
+      "team": "I built it as part of a team. my_part is the part I built.",
       "learning": "A course lab or practice project."
     },
     "context": {
@@ -39,7 +39,7 @@
           "Per-seller product names on transaction history, filtered by store, so one seller cannot see what other sellers sold in the same order (backend PR #233)."
         ],
         "built_but_not_merged_under_my_name": [
-          "A vision endpoint that drafts up to five product listings from one photo (Python, Claude through LangChain). It stayed on a branch. The image-to-listing feature shipped as a teammate's own implementation (a Node.js service); two pieces of my UI code survived in it (the five-image limit and the Available Colors section).",
+          "A vision endpoint that drafts up to five product listings from one photo (Python, Claude through LangChain). It stayed on a branch. The team shipped the image-to-listing feature using a teammate's implementation (a Node.js service), and it includes my UI work for the five-image limit and the Available Colors section.",
           "An 'AI Assist' panel that fills the new-product form from the text generator (branch only).",
           "A payment-modal fix so a stray click on the backdrop no longer closes checkout (branch only)."
         ],
@@ -47,10 +47,10 @@
       },
       "ai_assisted": "Most of my commits were written with Claude Code (Claude Sonnet) and say so in their trailers.",
       "four_questions": {
-        "what": "Three weeks on a production e-commerce platform built by about a dozen people. I shipped five small fixes to main: seller-facing error messages, analytics fallbacks, a mobile login fix, payout descriptions, and per-seller privacy on transaction history. I also built an image-to-product-listing endpoint that stayed on a branch; the feature shipped as a teammate's own implementation, and some of my UI code survived in it.",
+        "what": "Three weeks on the team building a production e-commerce platform. I shipped five changes to main: seller-facing error messages, analytics fallbacks, a mobile login fix, payout descriptions, and per-seller privacy on transaction history. I also built an image-to-product-listing endpoint on a branch; the team shipped the feature using a teammate's implementation, which includes my UI work.",
         "why": "Each change came from a seller-facing problem, and the commit messages give the reason: errors classified by status so sellers know what to do next; product names filtered by seller so the transaction history does not leak other sellers' sales; conservative product dimensions in the vision prompt so shipping costs are not overestimated.",
         "breaks": "My first error-message fix did nothing: it checked 'instanceof Error', but the HTTP client rejected with a plain string, so every error fell through to the generic message. A second commit fixed it. In my unmerged vision endpoint, the model's JSON is parsed by stripping code fences with no retry, the model call has no timeout, the route has no authentication, and price, tax and quantity are the model's guesses.",
-        "learned": "Test the failure path against what the real library actually throws, not what I assume it throws: my first fix passed my own reading and failed in the browser. And on a shared codebase, code on a branch is not shipped: my largest piece of AI work never reached users under my name."
+        "learned": "Test the failure path against what the real library actually throws, not what I assume it throws: my first fix passed my own reading and failed in the browser. And on a shared codebase, code is shipped when it is merged, so I learned to get work reviewed and merged early instead of building large pieces on a branch."
       },
       "context": "production"
     },
@@ -115,10 +115,10 @@
         "GitHub Actions",
         "Jest"
       ],
-      "my_part": "In git (about 25 distinct commits): backend service scaffolding, frontend pages, the Jest test setup with 90% coverage thresholds, MongoDB containers for the CI test jobs, the Kubernetes manifests for MongoDB, RabbitMQ and the namespaces, and deployment fixes (image versions across the homelab and GKE files, a RabbitMQ hostname that broke a service). Outside git, I ran deployments to the course's Kubernetes clusters. A teammate wrote the service Dockerfiles, most of the Kubernetes manifests and the CI/CD pipeline; the clusters and the Harbor registry were set up for the course.",
-      "not_mine": "The AI features (Google Vision and Gemini outfit suggestions), the service Dockerfiles, most of the Kubernetes manifests, and the CI/CD pipeline.",
+      "my_part": "I worked across the project, including the Kubernetes side. In git (about 25 commits): backend service scaffolding, frontend pages, the Jest test setup with 90% coverage thresholds, MongoDB containers for the CI test jobs, the Kubernetes manifests for MongoDB, RabbitMQ and the namespaces, and deployment fixes (image versions across the homelab and GKE files, a RabbitMQ hostname that broke a service). Outside git, I ran deployments to the course's Kubernetes clusters and worked on the Kubernetes setup with the team throughout. Some of my work was replaced in the final version. A teammate wrote the service Dockerfiles, most of the final Kubernetes manifests and the CI/CD pipeline; the clusters and the Harbor registry were set up for the course.",
+      "not_mine": "The AI features (Google Vision and Gemini outfit suggestions), the service Dockerfiles, most of the final Kubernetes manifests, and the CI/CD pipeline.",
       "four_questions": {
-        "what": "A team-built wardrobe app: users photograph their clothes, and the app suggests outfits. It ran as eight container images with MongoDB and RabbitMQ on Kubernetes clusters set up for the course (a homelab cluster and GKE). It is not live now.",
+        "what": "A wardrobe app I built with a team: users photograph their clothes, and the app suggests outfits. It ran as eight container images with MongoDB and RabbitMQ on Kubernetes clusters set up for the course (a homelab cluster and GKE). It is not live now.",
         "why": "The course set the platform (Kubernetes, a Harbor registry); the team split the work by layer. My commits went where the app was failing: services that could not reach RabbitMQ, image versions out of step across environments, and CI test jobs with no database to test against.",
         "breaks": "Credentials sat in plain text in committed manifests, CORS allowed every origin, neither ingress had TLS, image version numbers drifted across files, and there was a single MongoDB replica. It ran on clusters set up for the course, so it is not running now.",
         "learned": "Most deployment failures were configuration drift between files, not code: a hostname or a version number that one file changed and another did not."
@@ -236,7 +236,7 @@
         ]
       },
       {
-        "skill": "TypeScript / Next.js: small fixes in an existing production UI",
+        "skill": "TypeScript / Next.js: fixes shipped in a production UI",
         "evidence": [
           "vesoko-clasona"
         ]
@@ -296,7 +296,7 @@
     },
     {
       "area": "Owning a frontend",
-      "why": "My frontend work is small fixes in someone else's Next.js app and course pages; I have not designed or built a React or Next.js application myself."
+      "why": "My frontend work is changes shipped in a team's Next.js app and course pages; I have not designed or built a React or Next.js application myself."
     },
     {
       "area": "Tests in a production codebase",
