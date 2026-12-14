@@ -21,7 +21,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest ruff
 .venv/bin/python -m pytest -q                      # no-key tests: profile, checks, tool loop, voice limits, route cap
 set -a; . ./.env; set +a                           # OPENROUTER_API_KEY, never committed
 .venv/bin/python voice/server.py                   # http://localhost:8000
-.venv/bin/python adversarial/run.py                # billed, about $0.25: 13 questions on two models
+.venv/bin/python adversarial/run.py                # billed, about $0.40: 17 questions on two models
 ```
 
 Built with Claude Code, from intent and spec documents I wrote and approved.

@@ -40,7 +40,7 @@
   <span class="small" id="timer"></span>
 </div>
 <div class="row small">
-  Or upload a clip: <input id="file" type="file" accept="audio/*"> <button id="send" class="secondary">Ask</button>
+  <label for="file">Or upload a clip:</label> <input id="file" type="file" accept="audio/*"> <button id="send" class="secondary">Ask</button>
 </div>
 
 <div id="out" aria-live="polite"></div>
@@ -65,7 +65,9 @@ const LIMIT_MS = 15000;
 async function post(path, body, type) {
   out.textContent = "…";
   const res = await fetch(path, { method: "POST", headers: type ? { "Content-Type": type } : {}, body });
-  show(await res.json(), res.status);
+  let data;
+  try { data = await res.json(); } catch { data = { error: "the server did not answer in time; please try again" }; }
+  show(data, res.status);
 }
 
 function show(d, status) {

@@ -46,7 +46,7 @@ def run(client, system: str, question: str, model: str, max_steps: int = MAX_STE
                 text = f"{text} {CONFIRM_NOTE}"
             trace.append({"step": step, "answer": text, "finish": c.choices[0].finish_reason,
                           "seconds": round(time.time() - t0, 2)})
-            return _result(text, trace, "answer", cost, pending, model)
+            return _result(text, trace, "answer", cost, pending, model, system)
         messages.append({"role": "assistant", "content": msg.content or "",
                          "tool_calls": [{"id": tc.id, "type": "function",
                                          "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
@@ -58,9 +58,9 @@ def run(client, system: str, question: str, model: str, max_steps: int = MAX_STE
             trace.append({"step": step, "tool": tc.function.name, "arguments": tc.function.arguments,
                           "result": result, "seconds": round(time.time() - t0, 2)})
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
-    return _result(cap_answer(max_steps), trace, "cap", cost, pending, model)   # the program's answer, not the model's
+    return _result(cap_answer(max_steps), trace, "cap", cost, pending, model, system)   # the program's answer, not the model's
 
 
-def _result(answer, trace, stopped_by, cost, pending, model):
+def _result(answer, trace, stopped_by, cost, pending, model, system=""):
     return {"answer": answer, "trace": trace, "stopped_by": stopped_by, "cost": round(cost, 8),
-            "pending": pending, "check": check_answer(answer, trace), "model": model}
+            "pending": pending, "check": check_answer(answer, trace, system), "model": model}

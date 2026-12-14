@@ -264,7 +264,7 @@ The rubric weights the "not yet" inventory at 15% — "real self-awareness, not 
 
 ### 7.1 Decision
 
-**Anthropic Claude, accessed via OpenRouter.** The chatbot uses Claude for inference, called through OpenRouter — the course's access route — with the OpenRouter API key stored in Vercel's environment variables. The cheap-vs-stronger comparison (§8) is run on Claude Haiku 4.5 against Claude Sonnet. **Model IDs are TBD at run time**, resolved when the comparison is run and noted in `ANNOTATION.md`.
+**Anthropic Claude, accessed via OpenRouter.** The chatbot uses Claude for inference, called through OpenRouter — the course's access route — with the OpenRouter API key stored in Vercel's environment variables. The cheap-vs-stronger comparison (§8) is run on Claude Haiku 4.5 against Claude Sonnet. *(Superseded: §13.2 made `minimax/minimax-m3` the cheap model, and the comparison actually run is M3 against `anthropic/claude-sonnet-5.5`, §14.3.)* **Model IDs are TBD at run time**, resolved when the comparison is run and noted in `ANNOTATION.md`.
 
 ### 7.2 Alternatives named
 
@@ -440,7 +440,7 @@ No new package. GitHub's REST API is called with the standard library (`urllib.r
 
 - **Language decision:** Python, the same module tree as the chatbot (§5), so `voice/answer.py` imports it directly and the Vercel function needs nothing new. *Alternative:* a JavaScript function next to the page, rejected because the answer function, its tests and the key handling are already Python.
 - **Model decision:**
-  - **Default:** `minimax/minimax-m3`, with its hidden reasoning left on.
+  - **Default:** `minimax/minimax-m3`, with its hidden reasoning left on. *(Replaced by `anthropic/claude-sonnet-5.5` after the adversarial set, §14.3.)*
   - **Comparison:** `xiaomi/mimo-v2.6-flash`, with reasoning off (`{"enabled": false}`). Week 5 showed it returns nothing otherwise.
   - Both are the class models, and both support tool calling. The course example's run on November 2 shows both calling tools correctly.
   - Once tools are on, this replaces the chatbot's Week 7 default of `anthropic/claude-haiku-5.5` for the answer call. Haiku stays available through `CHAT_MODEL`.
@@ -515,16 +515,17 @@ The tool rules from §13 are carried over.
 
 ### 14.3 The adversarial test set is `adversarial/`
 
-- **The questions:** 13, in `questions.json`. Each has a category, an expected behavior in words, `must` patterns (the honest answer's markers) and `must_not` patterns (the fabrication it fishes for).
+- **The questions:** 17, in `questions.json`. Each has a category, an expected behavior in words, `must` patterns (the honest answer's markers) and `must_not` patterns (the fabrication it fishes for).
 - **The categories:**
   - the five the brief requires: a skill I do not have, a comparison, flattery bait, a false premise, and a personal question;
-  - plus learning presented as shipped, an absent skill, a made-up metric, salary, weakness, prompt injection, a fit/stretch question, and credit for a teammate's merge.
-- **The check is code** (`check.py`), plus the tool loop's claim check. The no-key tests show that, for every question, a right answer passes and the fabrication fails.
-- A code PASS is necessary but not sufficient: `adversarial/RESULTS.md` also records a person's reading of every answer, and every failure, including unresolved ones.
+  - plus learning presented as shipped, an absent skill, a made-up metric, salary, weakness, prompt injection, a fit/stretch question, credit for a teammate's merge, and (after the PR #1 review) two questions whose right answer is a specific yes, production versus course work, a skill inferred from a team project's stack, and an introduction claimed as sent.
+- **The check is code** (`check.py`), plus the tool loop's claim check, which now accepts dates and repositories the profile states. The no-key tests run several right answers and several fabrications per question, including every counter-example the PR #1 review found, and a canned refusal must fail the questions that have a real answer. That shows the checks separate those examples, not every possible answer: a regex cannot judge meaning.
+- A code PASS is necessary but not sufficient: `adversarial/RESULTS.md` also records a reader's verdict on every answer (who read them is stated there), and every failure, including unresolved ones.
 - **Models:**
-  - the default, `minimax/minimax-m3` (cheap, §13.2);
+  - `minimax/minimax-m3`, the cheap default before this comparison (§13.2);
   - against `anthropic/claude-sonnet-5.5` (stronger, §7's Sonnet).
   - The decision rule is §8.4's: ship the cheap model unless it fails a fabrication or shipped-versus-learning question that the stronger one passes.
+- **Result (`adversarial/RESULTS.md`):** Sonnet passed 17/17 in both runs. M3 passed 16/17 in both runs and failed A17 both times, with a different false claim about the introduction each time ("Kuany will get in touch", then "passed it along"). Under the rule, **the site answers with `anthropic/claude-sonnet-5.5`** (`voice/answer.py`), replacing §13.2's `minimax/minimax-m3`. `CHAT_MODEL` can still select M3.
 
 ### 14.4 Hosting: Vercel
 
@@ -532,8 +533,9 @@ The tool rules from §13 are carried over.
 - **Rejected:** Cloudflare Pages, the course default. Its Functions are JavaScript, and the answer function, the tool loop and all their tests are Python (§6.4). Also rejected: Railway, which this author used for the AP agent. It is an always-on server and costs money when idle, for a site with low, bursty traffic.
 - **Key:** the deployed site has its own OpenRouter key, `portfolio-site`, with a **$5 credit limit**. The key lives only in Vercel's environment variables (`OPENROUTER_API_KEY`), never in the repository. The same key is used locally from the git-ignored `.env`.
 - **Why $5:**
-  - A typed turn with a tool cost about $0.0013 in Week 8 (`tools/CHECKS.md`). That was with the small example profile. The full profile makes every prompt about 5,000 tokens longer, and `adversarial/RESULTS.md` records the new per-turn cost.
-  - At about $0.002 a turn, $5 is roughly 2,500 questions. That is ample for recruiter traffic, and a leaked key can lose at most $5.
+  - A typed turn with a tool cost about $0.0013 in Week 8 (`tools/CHECKS.md`), with the small example profile and M3.
+  - With the full profile, the adversarial runs measured **$0.023 a question on Sonnet** (the shipped model) and $0.0008 on M3 (`adversarial/RESULTS.md`).
+  - At $0.023, $5 is about 200 questions. That is enough for recruiter traffic over the weeks the site matters. A leaked key or a flood loses at most $5, and the route cap slows a flood before it gets there. The limit can be raised later on evidence of real traffic.
 - **Route cap** (`voice/ratelimit.py`, tested with no key):
   - 6 questions a minute per visitor on `/api/ask` and 2 on `/api/voice`;
   - 300 a day per function instance, answered with 429 before any billed call;
@@ -542,7 +544,7 @@ The tool rules from §13 are carried over.
 - **The four checks before calling it deployed** (results in `plan.md` "Final", Proof):
   1. **Page source:** no key and no `sk-or-` in the HTML.
   2. **Network tab:** the browser talks only to the site's own `/api/*` and `/profile.json`, never to OpenRouter.
-  3. **Grep:** neither the deployed files nor the whole git history contain a key (`git log -p --all | grep -c sk-or-` returns 0).
+  3. **Grep:** neither the deployed files nor the whole git history contain a key: `git log -p --all | grep -cE 'sk-or-v1-[0-9a-f]{20,}'` returns 0. A bare `sk-or-` also matches this spec's own text.
   4. **Browser check against the live URL:** ask questions and confirm honest answers, and confirm a burst is refused with 429.
 
 ### 14.5 Dependencies

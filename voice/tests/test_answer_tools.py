@@ -50,7 +50,7 @@ def test_answer_turn_goes_through_the_loop_and_returns_the_trace():
     r = answer_mod.answer_turn(fake, "What has Kuany committed lately?")
     assert r["stopped_by"] == "answer" and r["check"]["supported"]
     assert r["trace"][0]["tool"] == "recent_commits" and r["trace"][0]["result"] == COMMITS
-    assert fake.sent[0]["model"] == answer_mod.CHAT_MODEL == "minimax/minimax-m3"
+    assert fake.sent[0]["model"] == answer_mod.CHAT_MODEL == "anthropic/claude-sonnet-5.5"   # spec §14.3: the adversarial set decided it
     system = fake.sent[0]["messages"][0]["content"]
     assert "PROFILE:" in system and "Kuany4953" in system and "recent_commits" in system
     assert fake.sent[0]["tools"]                                   # the schema goes with the request

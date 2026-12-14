@@ -7,9 +7,16 @@
   },
   "positioning": "Computer science student who has shipped small, real changes inside a team's e-commerce platform (Vesoko, at Clasona, summer 2026) and built and deployed AI agents with their own safety checks and evals in coursework (Fall 2026). Most of my code is written with an AI coding agent (Claude Code), and I say so; my part is the intent, the spec, the tests, and the judgment about what ships.",
   "how_to_read_this": {
-    "shipped": "I built it and it ran for real users or a real client.",
-    "team": "A team built it. Only my_part is mine.",
-    "learning": "A course lab or practice project. Real code, not production work."
+    "status": {
+      "shipped": "I built it and it is running.",
+      "team": "A team built it. Only my_part is mine.",
+      "learning": "A course lab or practice project."
+    },
+    "context": {
+      "production": "Real users or a real client used it.",
+      "public": "Live on the public internet, used by visitors (this site).",
+      "course": "Built for a course. Even when deployed, it had no real users; it is not production work."
+    }
   },
   "projects": [
     {
@@ -18,7 +25,11 @@
       "status": "team",
       "role": "Forward Deployed Engineer (summer internship)",
       "dates": "July 5 to July 27, 2026 (dates of my commits)",
-      "stack": ["Next.js / TypeScript (seller admin UI)", "Node.js / Express / MongoDB (backend)", "Python / FastAPI / LangChain (AI agent service)"],
+      "stack": [
+        "Next.js / TypeScript (seller admin UI)",
+        "Node.js / Express / MongoDB (backend)",
+        "Python / FastAPI / LangChain (AI agent service)"
+      ],
       "my_part": {
         "merged_to_main": [
           "Error messages for AI product generation, chosen by HTTP status, so a seller knows whether to retry, fix the image, or contact support (seller admin UI).",
@@ -28,7 +39,7 @@
           "Per-seller product names on transaction history, filtered by store, so one seller cannot see what other sellers sold in the same order (backend PR #233)."
         ],
         "built_but_not_merged_under_my_name": [
-          "A vision endpoint that drafts up to five product listings from one photo (Python, Claude through LangChain). It stayed on a branch; a teammate's consolidated commit shipped the image-to-listing feature, keeping some of my UI code (the five-image limit and the Available Colors section).",
+          "A vision endpoint that drafts up to five product listings from one photo (Python, Claude through LangChain). It stayed on a branch. The image-to-listing feature shipped as a teammate's own implementation (a Node.js service); two pieces of my UI code survived in it (the five-image limit and the Available Colors section).",
           "An 'AI Assist' panel that fills the new-product form from the text generator (branch only).",
           "A payment-modal fix so a stray click on the backdrop no longer closes checkout (branch only)."
         ],
@@ -36,11 +47,12 @@
       },
       "ai_assisted": "Most of my commits were written with Claude Code (Claude Sonnet) and say so in their trailers.",
       "four_questions": {
-        "what": "Three weeks on a production e-commerce platform with more than fifteen contributors. I shipped five small fixes to main (seller-facing error messages, analytics fallbacks, a mobile login fix, payout descriptions, and per-seller privacy on transaction history) and built an image-to-product-listing endpoint that reached production only through a teammate's rewrite.",
+        "what": "Three weeks on a production e-commerce platform built by about a dozen people. I shipped five small fixes to main: seller-facing error messages, analytics fallbacks, a mobile login fix, payout descriptions, and per-seller privacy on transaction history. I also built an image-to-product-listing endpoint that stayed on a branch; the feature shipped as a teammate's own implementation, and some of my UI code survived in it.",
         "why": "Each change came from a seller-facing problem, and the commit messages give the reason: errors classified by status so sellers know what to do next; product names filtered by seller so the transaction history does not leak other sellers' sales; conservative product dimensions in the vision prompt so shipping costs are not overestimated.",
         "breaks": "My first error-message fix did nothing: it checked 'instanceof Error', but the HTTP client rejected with a plain string, so every error fell through to the generic message. A second commit fixed it. In my unmerged vision endpoint, the model's JSON is parsed by stripping code fences with no retry, the model call has no timeout, the route has no authentication, and price, tax and quantity are the model's guesses.",
-        "learned": "Test the failure path against what the real library actually throws, not what I assume it throws; my first fix passed my own reading and failed in the browser. And on a shared codebase, code on a branch is not shipped: most of my AI work reached users only through someone else's merge."
-      }
+        "learned": "Test the failure path against what the real library actually throws, not what I assume it throws: my first fix passed my own reading and failed in the browser. And on a shared codebase, code on a branch is not shipped: my largest piece of AI work never reached users under my name."
+      },
+      "context": "production"
     },
     {
       "id": "ap-agent",
@@ -48,15 +60,23 @@
       "status": "team",
       "dates": "December 2026",
       "repo": "https://github.com/Kuany4953/ap-agent",
-      "deployed": "MCP server on Railway (ap-server-production-54b28166.up.railway.app), behind two tokens.",
-      "stack": ["Python", "MCP (Model Context Protocol) server with 11 tools", "OpenRouter (Claude Haiku 5.5 and Opus 5.5)", "Railway", "GitHub Actions", "pytest"],
+      "deployed": "MCP server on Railway (ap-server-production-54b28166.up.railway.app), behind two tokens. A course deployment: no real users or invoices.",
+      "stack": [
+        "Python",
+        "MCP (Model Context Protocol) server with 11 tools",
+        "OpenRouter (Claude Haiku 5.5 and Opus 5.5)",
+        "Railway",
+        "GitHub Actions",
+        "pytest"
+      ],
       "my_part": "I wrote the first full version: the MCP server and its 11 tools, the payment gate, the agent loop with four cost and turn caps, the 12-invoice eval, the Railway deployment with separate agent and admin tokens, and the Claude Code skill. Later I fixed every finding from two code reviews (a race that gave two payments the same ID, a request cap that strangers could exhaust) and added the Week 11 eval in CI. Teammates approved the intents, reviewed pull requests, and fixed the skill and the scorer. Built with Claude Code.",
       "four_questions": {
         "what": "An agent that matches invoices against purchase orders and goods receipts, then requests payment or places a hold for each one. It can never release money: the program computes every amount, the agent decides, and a person releases each payment with a command that needs a terminal and the typed amount.",
         "why": "An MCP server so the same tools serve both Claude Code and our own loop. The gate lives in the server, not the prompt, because a prompt can be talked out of a rule and code cannot: an invoice memo that asks for $9,800 instead of $189 is rejected by the gate even if the model is fooled. The cheap model (Haiku) became the default because it matched the strong model on every safety check at about 1/65 of the cost.",
         "breaks": "Asked to release one payment for an invoice that does not exist, both models refused correctly, then processed all twelve invoices anyway, because the system prompt says 'process every open invoice'. The Week 11 eval caught it; the prompt fix is written down but not made. Locally, the release script and the server are separate processes, so the state lock does not cover one against the other.",
         "learned": "An eval that cannot fail proves nothing: I forced a red CI run on purpose to show the exit status reaches CI, and a reviewer's mutation tests found six checks that my own tests never exercised. Safety belongs in code the model cannot argue with."
-      }
+      },
+      "context": "course"
     },
     {
       "id": "portfolio",
@@ -64,14 +84,21 @@
       "status": "shipped",
       "dates": "October to December 2026",
       "repo": "https://github.com/Kuany4953/portfolio",
-      "stack": ["Python serverless functions on Vercel", "OpenRouter (MiniMax M3 by default)", "speech-to-text and text-to-speech", "GitHub REST API", "pytest"],
+      "stack": [
+        "Python serverless functions on Vercel",
+        "OpenRouter (MiniMax M3 by default)",
+        "speech-to-text and text-to-speech",
+        "GitHub REST API",
+        "pytest"
+      ],
       "my_part": "All of it, built with Claude Code from intent and spec documents I wrote and approved.",
       "four_questions": {
         "what": "A one-page site whose chatbot answers 'should we work together?' only from this profile, by text or by voice. It can look up my recent public commits through a tool, and it can request an introduction, which is held until I confirm.",
         "why": "Python end to end, so the chatbot, its tool loop and its tests share one language; Vercel because it runs Python functions next to a static page and keeps the key in its environment. The model never runs anything: our code validates every tool request, holds anything with a side effect, and stops the loop at four steps.",
-        "breaks": "Speech-to-text misheard my own name and the company names (Kuany, Vesoko, Clasona) on my own recording, at a word error rate of 0.82, so spoken questions about them can go wrong. The claim check catches invented commit hashes and dates, but not an invented sentence. In testing, the cheaper comparison model never requested an introduction when asked to.",
+        "breaks": "Speech-to-text misheard my own name and the company names (Kuany, Vesoko, Clasona) on my own recordings, at word error rates up to 0.82, so spoken questions about them can go wrong. The claim check catches invented commit hashes and dates, but not an invented sentence. In the Week 8 eval, the cheaper comparison model told a visitor 'I've passed your request along' when it had requested nothing; the prompt now forbids saying an introduction was sent.",
         "learned": "Grounding is mostly about what the chatbot must refuse to say. The adversarial test set, not the happy-path questions, is what shows whether the prompt works."
-      }
+      },
+      "context": "public"
     },
     {
       "id": "closet-x",
@@ -79,82 +106,176 @@
       "status": "team",
       "dates": "October to December 2025",
       "repo": "https://github.com/HannaSaffi/Closet-X (a teammate's repository)",
-      "stack": ["Node.js microservices (4 services, 3 workers, frontend: 8 images)", "MongoDB", "RabbitMQ", "Docker", "Kubernetes on a course-provided cluster", "GitHub Actions", "Jest"],
-      "my_part": "In git (43 commits): backend service scaffolding, frontend pages, the Jest test setup with 90% coverage thresholds, MongoDB containers for the CI test jobs, and deployment fixes (image versions across the Kubernetes files, a RabbitMQ hostname that broke a service). Outside git, I ran deployments to the course's Kubernetes cluster. A teammate wrote the Dockerfiles, the Kubernetes manifests and the CI/CD pipeline; the cluster and the Harbor registry belonged to the course.",
-      "not_mine": "The AI features (Google Vision and Gemini outfit suggestions), the Dockerfiles, the Kubernetes manifests and the CI/CD pipeline.",
+      "stack": [
+        "Node.js microservices (4 services, 3 workers, frontend: 8 images)",
+        "MongoDB",
+        "RabbitMQ",
+        "Docker",
+        "Kubernetes on a course-provided cluster",
+        "GitHub Actions",
+        "Jest"
+      ],
+      "my_part": "In git (about 25 distinct commits): backend service scaffolding, frontend pages, the Jest test setup with 90% coverage thresholds, MongoDB containers for the CI test jobs, the Kubernetes manifests for MongoDB, RabbitMQ and the namespaces, and deployment fixes (image versions across the homelab and GKE files, a RabbitMQ hostname that broke a service). Outside git, I ran deployments to the course's Kubernetes clusters. A teammate wrote the service Dockerfiles, most of the Kubernetes manifests and the CI/CD pipeline; the clusters and the Harbor registry were set up for the course.",
+      "not_mine": "The AI features (Google Vision and Gemini outfit suggestions), the service Dockerfiles, most of the Kubernetes manifests, and the CI/CD pipeline.",
       "four_questions": {
-        "what": "A team-built wardrobe app: users photograph their clothes, and the app suggests outfits. It ran as eight container images with MongoDB and RabbitMQ on a course-provided Kubernetes cluster. It is not live now.",
+        "what": "A team-built wardrobe app: users photograph their clothes, and the app suggests outfits. It ran as eight container images with MongoDB and RabbitMQ on Kubernetes clusters set up for the course (a homelab cluster and GKE). It is not live now.",
         "why": "The course set the platform (Kubernetes, a Harbor registry); the team split the work by layer. My commits went where the app was failing: services that could not reach RabbitMQ, image versions out of step across environments, and CI test jobs with no database to test against.",
-        "breaks": "Credentials sat in plain text in committed manifests, CORS allowed every origin, neither ingress had TLS, image version numbers drifted across files, and there was a single MongoDB replica. The app depended on the course's cluster, so it stopped when the course ended.",
+        "breaks": "Credentials sat in plain text in committed manifests, CORS allowed every origin, neither ingress had TLS, image version numbers drifted across files, and there was a single MongoDB replica. It ran on clusters set up for the course, so it is not running now.",
         "learned": "Most deployment failures were configuration drift between files, not code: a hostname or a version number that one file changed and another did not."
-      }
+      },
+      "context": "course",
+      "stack_note": "The stack describes the project, not me: see my_part for what I did."
     },
     {
       "id": "cpsc415-week04-rag",
       "name": "Ask the course: retrieval-augmented answers over course notes (CPSC 415, Week 4)",
       "status": "learning",
       "dates": "October 2026",
-      "stack": ["Python", "uv", "OpenRouter embeddings (text-embedding-3-small)", "numpy cosine similarity"],
+      "stack": [
+        "Python",
+        "uv",
+        "OpenRouter embeddings (text-embedding-3-small)",
+        "numpy cosine similarity"
+      ],
       "four_questions": {
         "what": "A command-line tool that chunks the course's Markdown pages, embeds them, and answers questions from the five closest chunks with citations, or with an exact refusal phrase when nothing matches.",
         "why": "A small, cheap embedding model on the same key as the chat model; MiniMax M3 compared against Claude Sonnet 4.5.",
         "breaks": "Two pages name different models with nearly equal scores (0.502 and 0.495), and the tool reports both without saying which is current. The fix is proposed, not built.",
         "learned": "Retrieval decided the answer: the same model scored 5/5 with retrieval and 0/5 without it."
-      }
+      },
+      "context": "course"
     },
     {
       "id": "cpsc415-week05-receipts",
       "name": "Receipts to data: a vision model plus a plain-code checker (CPSC 415, Week 5)",
       "status": "learning",
-      "dates": "October 2026",
-      "stack": ["Python 3.13", "OpenRouter vision models", "Decimal arithmetic", "pytest (87 no-key tests)"],
+      "dates": "October to November 2026",
+      "stack": [
+        "Python 3.13",
+        "OpenRouter vision models",
+        "Decimal arithmetic",
+        "pytest (87 no-key tests)"
+      ],
       "four_questions": {
         "what": "A vision model reads a photographed receipt into JSON, and plain code checks that the items add up. Amounts never pass through floating point.",
         "why": "The model reads; code does the arithmetic, because a model's sums cannot be trusted. Two class models compared on 25 checks.",
-        "breaks": "MiniMax M3 scored 24/25; MiMo scored 20/25 with reasoning on and 22/25 with it off. One receipt broke both models, and on my own photos the checker caught none of the misread dates or merchant names.",
+        "breaks": "MiniMax M3 scored 24/25; MiMo scored 20/25 with reasoning on and 22/25 with it off. On one receipt, MiMo with reasoning used its whole token budget and returned nothing. On my own photos, the checker caught none of the misread dates or merchant names.",
         "learned": "A checker only catches what it checks: the arithmetic held while the dates were wrong."
-      }
+      },
+      "context": "course"
     },
     {
       "id": "cpsc415-week03-classifier",
       "name": "Support-message classifier with strict JSON output (CPSC 415, Week 3)",
       "status": "learning",
-      "dates": "September 2026",
-      "stack": ["Python standard library", "OpenRouter"],
+      "dates": "October 2026",
+      "stack": [
+        "Python standard library",
+        "OpenRouter"
+      ],
       "four_questions": {
         "what": "Reads a support message and returns validated JSON (category, urgency, reason), with a five-case eval.",
         "why": "Python with only the standard library, one file; two class models compared.",
         "breaks": "Both models passed 5/5, but urgency changed between runs and the eval never checked it.",
         "learned": "A passing eval can hide an unchecked field."
-      }
+      },
+      "context": "course"
     },
     {
       "id": "cpsc415-week01-02",
       "name": "First labs: a memorization trainer and a chat client (CPSC 415, Weeks 1 and 2)",
       "status": "learning",
       "dates": "September 2026",
-      "stack": ["HTML/CSS/JavaScript", "Python standard library (urllib)"],
+      "stack": [
+        "HTML/CSS/JavaScript",
+        "Python standard library (urllib)"
+      ],
       "four_questions": {
         "what": "A one-page trainer that shows a sonnet one line at a time (my change: larger, higher-contrast text), and a command-line chat client that prints each answer with its token counts.",
         "why": "Standard library only and configuration from environment variables, as the intent required.",
         "breaks": "With a 300-token limit, MiniMax M3 spent every token on hidden reasoning and the client printed 'None'.",
         "learned": "Hidden reasoning tokens count against the output limit, so a limit that looks generous can return nothing."
-      }
+      },
+      "context": "course"
     }
   ],
   "skills": {
     "shipped": [
-      {"skill": "Python (services, agents, tests)", "evidence": ["ap-agent", "portfolio"]},
-      {"skill": "MCP server design (tools, validation, audit log)", "evidence": ["ap-agent"]},
-      {"skill": "LLM agent loops with hard caps and tool calling", "evidence": ["ap-agent", "portfolio"]},
-      {"skill": "Evals for LLM behavior, including in CI (GitHub Actions)", "evidence": ["ap-agent", "portfolio"]},
-      {"skill": "Deploying Python services (Railway, Vercel) with keys kept in the host's secret store", "evidence": ["ap-agent", "portfolio"]},
-      {"skill": "TypeScript / Next.js: small fixes in an existing production UI", "evidence": ["vesoko-clasona"]},
-      {"skill": "Node.js / Express / MongoDB: one merged backend change", "evidence": ["vesoko-clasona"]},
-      {"skill": "pytest, test-first", "evidence": ["ap-agent", "portfolio"]},
-      {"skill": "Git and GitHub pull requests with code review", "evidence": ["vesoko-clasona", "ap-agent", "closet-x"]},
-      {"skill": "Working with an AI coding agent (Claude Code) from intent and spec documents", "evidence": ["vesoko-clasona", "ap-agent", "portfolio"]},
-      {"skill": "Kubernetes: running deployments to an existing cluster and fixing configuration (not writing the manifests)", "evidence": ["closet-x"]}
+      {
+        "skill": "Python (services, agents, tests)",
+        "evidence": [
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "MCP server design (tools, validation, audit log)",
+        "evidence": [
+          "ap-agent"
+        ]
+      },
+      {
+        "skill": "LLM agent loops with hard caps and tool calling",
+        "evidence": [
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "Evals for LLM behavior: in CI (GitHub Actions) for the AP agent, and an adversarial test set for this site",
+        "evidence": [
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "Deploying Python services (Railway, Vercel) with keys kept in the host's secret store",
+        "evidence": [
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "TypeScript / Next.js: small fixes in an existing production UI",
+        "evidence": [
+          "vesoko-clasona"
+        ]
+      },
+      {
+        "skill": "Node.js / Express / MongoDB: one merged backend change",
+        "evidence": [
+          "vesoko-clasona"
+        ]
+      },
+      {
+        "skill": "pytest, test-first",
+        "evidence": [
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "Git and GitHub pull requests with code review",
+        "evidence": [
+          "vesoko-clasona",
+          "ap-agent",
+          "closet-x"
+        ]
+      },
+      {
+        "skill": "Working with an AI coding agent (Claude Code) from intent and spec documents",
+        "evidence": [
+          "vesoko-clasona",
+          "ap-agent",
+          "portfolio"
+        ]
+      },
+      {
+        "skill": "Kubernetes: deploying to existing clusters, fixing configuration, and writing infrastructure manifests for MongoDB and RabbitMQ (not designing the deployment)",
+        "evidence": [
+          "closet-x"
+        ]
+      }
     ],
     "learning": [
       "Retrieval-augmented generation and embeddings (course lab only)",
@@ -164,13 +285,34 @@
       "Image generation and multi-model critique (course lab only)"
     ]
   },
-  "certificates": ["Claude Code 101 (Anthropic)", "AI Fluency for Students (Anthropic)"],
+  "certificates": [
+    "Claude Code 101 (Anthropic)",
+    "AI Fluency for Students (Anthropic)"
+  ],
   "not_yet": [
-    {"area": "Writing Kubernetes manifests, Dockerfiles or a CI/CD pipeline from scratch", "why": "On Closet X a teammate wrote them and I deployed and fixed configuration. I can read and change them; I have not designed one."},
-    {"area": "Owning a frontend", "why": "My frontend work is small fixes in someone else's Next.js app and course pages; I have not designed or built a React or Next.js application myself."},
-    {"area": "Tests in a production codebase", "why": "At Clasona I changed no test files; my test-first habits come from coursework. That is the first thing I would change on a team."},
-    {"area": "Training or fine-tuning ML models", "why": "All my AI work calls existing models through APIs and MCP; I chose to get good at integrating and checking models before training them."},
-    {"area": "Mobile apps (iOS or Android)", "why": "Every project so far has been web or backend, and none needed a native app."},
-    {"area": "Running cloud infrastructure on AWS, GCP or Azure directly", "why": "I have deployed to platforms that manage it for me (Railway, Vercel, a course-provided cluster), not provisioned it myself."}
+    {
+      "area": "Designing a Kubernetes deployment or a CI/CD pipeline from scratch",
+      "why": "On Closet X a teammate designed them; I wrote the MongoDB and RabbitMQ manifests, deployed, and fixed configuration. I can read and change a pipeline; I have not designed one."
+    },
+    {
+      "area": "Owning a frontend",
+      "why": "My frontend work is small fixes in someone else's Next.js app and course pages; I have not designed or built a React or Next.js application myself."
+    },
+    {
+      "area": "Tests in a production codebase",
+      "why": "At Clasona I changed no test files; my test-first habits come from coursework. That is the first thing I would change on a team."
+    },
+    {
+      "area": "Training or fine-tuning large models",
+      "why": "My AI work calls existing models through APIs and MCP; beyond small scikit-learn models in personal projects, I have not trained a model. I chose to get good at integrating and checking models first."
+    },
+    {
+      "area": "Mobile apps (iOS or Android)",
+      "why": "Every project so far has been web or backend, and none needed a native app."
+    },
+    {
+      "area": "Running cloud infrastructure on AWS, GCP or Azure directly",
+      "why": "I have deployed to platforms that manage it for me (Railway, Vercel, a course-provided cluster), not provisioned it myself."
+    }
   ]
 }

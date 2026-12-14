@@ -7,7 +7,7 @@ Portfolio site and chatbot for Kuany Kuany (CPSC 415). The source of truth is
 - `profile.json`: the record. The chatbot and the page both read it. Every claim
   must be backed by git or a document; team work names only `my_part`.
 - `prompts/grounding.md`: the system prompt's rules (spec §14.2).
-- `adversarial/`: the 13-question test set, its code check, the billed runner,
+- `adversarial/`: the 17-question test set, its code check, the billed runner,
   and `RESULTS.md` (spec §14.3).
 - `voice/` (answer function, HTTP handler, route cap), `tools/` (tool loop),
   `api/` (the Vercel functions), `vercel.json`.
@@ -39,7 +39,9 @@ Portfolio site and chatbot for Kuany Kuany (CPSC 415). The source of truth is
   `adversarial/RESULTS.md` and `ANNOTATION.md`, never hidden by loosening a check
   without saying so.
 - The billed adversarial run: `set -a; . ./.env; set +a; .venv/bin/python
-  adversarial/run.py`. About $0.25 for 13 questions on two models; say the cost
+  adversarial/run.py`. About $0.40 for 17 questions on two models (Sonnet is most of it); say the cost
   before running it.
-- Deployed on Vercel with its own key (`portfolio-site`, $5 limit) in Vercel's
-  environment variables. Work goes through a branch and a reviewed pull request.
+- Hosted on Vercel (spec §14.4) with its own key (`portfolio-site`, $5 limit) in
+  Vercel's environment variables. Work goes through a branch and a reviewed pull request.
+- The site's model is `anthropic/claude-sonnet-5.5` (spec §14.3, decided by the adversarial
+  set). Do not switch back to a cheaper default without re-running `adversarial/run.py`.
