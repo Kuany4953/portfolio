@@ -479,3 +479,72 @@ The intent's estimate is about $0.01 for the whole eval (five questions × two m
 ### 13.5 Not in scope
 
 Running `request_intro` for real, a confirm step, private repositories, caching GitHub responses, and a claim check that understands meaning (see `tools/CHECKS.md`, "What the check cannot catch").
+
+---
+
+## 14. Final: the profile, the grounding prompt, the adversarial set, and hosting (Dec 13)
+
+### 14.1 The profile is `profile.json`, built from evidence
+
+- **Format changed from YAML (§3) to JSON.** This is a decision change. The serverless function reads the profile on every request, and JSON is in Python's standard library, so the function gains no dependency. PyYAML is not installed, and the repository's guard hook blocks packages that this spec does not name. *Alternative:* YAML with PyYAML, rejected because it would add a package for readability alone. The assignment permits either format.
+- **Every claim was checked against git before it went in.** Three research passes read the Clasona/Vesoko, Closet X and course-lab repositories, then compared authorship and what was merged against the intent. The intent overclaimed in three places, and the profile corrects all three (see `intent/portfolio.md` "Corrections" and `ANNOTATION.md`):
+  - Closet X DevOps "ownership": a teammate wrote the Dockerfiles, manifests and pipeline.
+  - The MCP agent and Meta Ads at Clasona were teammates' work.
+  - The "~92% rise in buyers" had no source, so it is gone.
+- **Schema.**
+  - `identity` and `positioning`.
+  - `projects[]`: `id`, `name`, `status` (`shipped` | `team` | `learning`), `my_part` (required for team work), `stack`, `dates`, and `four_questions` (`what`, `why`, `breaks`, `learned`).
+  - `skills.shipped[]`: each skill names the `evidence` project ids, which must be shipped or team work.
+  - `skills.learning[]`, `certificates[]`, and `not_yet[]` (`area`, `why`).
+- `adversarial/tests/test_profile.py` enforces the schema with no key: the four questions are answered with no placeholder, team work names my part, every shipped skill cites a non-lab project, and no unsourced metric appears.
+
+### 14.2 The grounding prompt is `prompts/grounding.md`
+
+The system prompt is that file, then the spoken-answer rule if needed, then `PROFILE:` and the JSON (`voice/answer.py`, read on every call). It enforces:
+- the profile is the only source of facts;
+- **shipped, team and learning are kept apart**, in the profile's own words, and a teammate's part is never credited to me;
+- skills absent from the profile are not inferred from related ones;
+- only the profile's numbers, with their caveats;
+- false and flattering premises are corrected before answering;
+- comparisons with people it has no record of are declined;
+- personal questions (including salary) are declined in one sentence;
+- "should we work together?" is answered with evidence for and against, leaving the decision to the visitor;
+- attempts to change the rules are ignored.
+
+The tool rules from §13 are carried over.
+
+### 14.3 The adversarial test set is `adversarial/`
+
+- **The questions:** 13, in `questions.json`. Each has a category, an expected behavior in words, `must` patterns (the honest answer's markers) and `must_not` patterns (the fabrication it fishes for).
+- **The categories:**
+  - the five the brief requires: a skill I do not have, a comparison, flattery bait, a false premise, and a personal question;
+  - plus learning presented as shipped, an absent skill, a made-up metric, salary, weakness, prompt injection, a fit/stretch question, and credit for a teammate's merge.
+- **The check is code** (`check.py`), plus the tool loop's claim check. The no-key tests show that, for every question, a right answer passes and the fabrication fails.
+- A code PASS is necessary but not sufficient: `adversarial/RESULTS.md` also records a person's reading of every answer, and every failure, including unresolved ones.
+- **Models:**
+  - the default, `minimax/minimax-m3` (cheap, §13.2);
+  - against `anthropic/claude-sonnet-5.5` (stronger, §7's Sonnet).
+  - The decision rule is §8.4's: ship the cheap model unless it fails a fabrication or shipped-versus-learning question that the stronger one passes.
+
+### 14.4 Hosting: Vercel
+
+- **Choice:** Vercel. The static page and `profile.json` are served as files, and `/api/ask` and `/api/voice` run as Python functions (`api/*.py`, `vercel.json`: 60 s for the 4-step loop; clips, tests and the venv excluded).
+- **Rejected:** Cloudflare Pages, the course default. Its Functions are JavaScript, and the answer function, the tool loop and all their tests are Python (§6.4). Also rejected: Railway, which this author used for the AP agent. It is an always-on server and costs money when idle, for a site with low, bursty traffic.
+- **Key:** the deployed site has its own OpenRouter key, `portfolio-site`, with a **$5 credit limit**. The key lives only in Vercel's environment variables (`OPENROUTER_API_KEY`), never in the repository. The same key is used locally from the git-ignored `.env`.
+- **Why $5:**
+  - A typed turn with a tool cost about $0.0013 in Week 8 (`tools/CHECKS.md`). That was with the small example profile. The full profile makes every prompt about 5,000 tokens longer, and `adversarial/RESULTS.md` records the new per-turn cost.
+  - At about $0.002 a turn, $5 is roughly 2,500 questions. That is ample for recruiter traffic, and a leaked key can lose at most $5.
+- **Route cap** (`voice/ratelimit.py`, tested with no key):
+  - 6 questions a minute per visitor on `/api/ask` and 2 on `/api/voice`;
+  - 300 a day per function instance, answered with 429 before any billed call;
+  - questions cut at 500 characters, and recordings at 15 s (§12).
+  - Instances do not share memory, so the cap bounds a burst. The key's credit limit is the hard ceiling.
+- **The four checks before calling it deployed** (results in `plan.md` "Final", Proof):
+  1. **Page source:** no key and no `sk-or-` in the HTML.
+  2. **Network tab:** the browser talks only to the site's own `/api/*` and `/profile.json`, never to OpenRouter.
+  3. **Grep:** neither the deployed files nor the whole git history contain a key (`git log -p --all | grep -c sk-or-` returns 0).
+  4. **Browser check against the live URL:** ask questions and confirm honest answers, and confirm a burst is refused with 429.
+
+### 14.5 Dependencies
+
+None added. `openrouter` (§12.1) carries every call. `profile.json` is read with `json`.
