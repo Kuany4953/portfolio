@@ -12,11 +12,14 @@ from pathlib import Path
 
 from answer import answer_turn
 from loop import MAX_BODY, Refused, check_request, voice_turn
+from ratelimit import RateLimiter
 from speak import speak
 from transcribe import transcribe
 
 PAGE = Path(__file__).resolve().parent.parent / "index.html"
-MAX_QUESTION = 2000
+PROFILE = Path(__file__).resolve().parent.parent / "profile.json"     # Vercel serves it as a static file; this is for localhost
+MAX_QUESTION = 500                  # a visitor's question; longer input only buys more tokens
+LIMITER = RateLimiter()
 
 
 def client():
@@ -58,15 +61,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/"):
             return self.send_json(405, {"error": "POST only"})
-        body = PAGE.read_bytes()
+        is_profile = self.path == "/profile.json"
+        body = (PROFILE if is_profile else PAGE).read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", "application/json" if is_profile else "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
     def do_POST(self):
         try:
+            if self.path in ("/api/ask", "/api/voice"):
+                who = RateLimiter.visitor(self.headers.get("X-Forwarded-For"), self.client_address[0])
+                if not LIMITER.allow(who, self.path):
+                    raise Refused(429, "too many questions; please wait a minute and try again")
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_BODY:                       # refuse before reading it
                 raise Refused(413, f"recording over {MAX_BODY // (1024 * 1024)} MB")

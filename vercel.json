@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/*.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{.venv/**,voice/clips/**,voice/tests/**,tools/tests/**,adversarial/**,**/*.wav,**/*.mp3,**/__pycache__/**}"
+    }
+  }
+}

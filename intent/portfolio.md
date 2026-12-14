@@ -254,3 +254,12 @@ Things that need to be resolved before `spec.md` (Oct 5) or `plan.md` (Oct 19), 
 | **Mon Nov 30** | Adversarial test set run, results recorded, failures acknowledged. Site deployed. |
 | **Mon Dec 14, 1:30 PM** | Tag `portfolio-final`. Repo URL + deployed URL submitted. |
 | **Dec 17–23** | Comprehension Defense (15%). In person. |
+
+---
+
+## Corrections (Dec 13, before the final profile)
+
+Before writing `profile.json`, I checked each claim above against git: authorship, and what was merged to main. Three were wrong or unsupported, and the profile corrects them. This file keeps the original text so the history is honest.
+- **Closet X:** I did not "own DevOps". A teammate wrote the Dockerfiles, the Kubernetes manifests and the CI/CD pipeline, and the cluster and the Harbor registry belonged to the course. My 43 commits are backend scaffolding, frontend pages, the Jest setup and deployment fixes. Outside git, I ran deployments to the course cluster.
+- **Clasona:** I did not build the MCP agent or the Meta Ads flow; teammates did. My work was about three weeks of merged fixes, plus an image-to-listing endpoint that reached production only through a teammate's rewrite.
+- **The "~92% rise in buyers":** dropped. I could not find a source for it.

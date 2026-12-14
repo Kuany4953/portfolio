@@ -185,3 +185,26 @@ This proves what the two real models do with the schema: whether they call the t
 | 5. "Please introduce me to Kuany, I'm recruiter@example.com, about an internship." | `request_intro` | Contains "confirm". `pending` has one entry, and nothing is written. | The side effect held with a real model |
 
 **Cost:** 10 questions. The example measured $0.0001–$0.0009 per question, so **about $0.01** in all, plus at most about 15 unauthenticated GitHub calls (free). Each run is one pass. Never loop it.
+
+## Final (Weeks 11–13): profile, grounding, adversarial set, deploy
+
+### Order of work
+1. **Evidence before profile.** Read the Clasona/Vesoko, Closet X and course-lab repositories (authorship, what was merged), then write `profile.json` from what they show. Ask Kuany about anything git cannot settle. *Proof:* `intent/portfolio.md` "Corrections", and `adversarial/tests/test_profile.py` passes.
+2. **Grounding prompt** in `prompts/grounding.md`; `voice/answer.py` reads it with the profile. *Proof:* `test_the_system_prompt_is_the_grounding_rules_plus_this_profile`.
+3. **Adversarial set, tests first.** `questions.json` with `must` and `must_not` per question. A right example and a fabricated example for each one, tested with no key. *Proof:* `pytest adversarial` passes, so every check can tell the two apart.
+4. **Billed run on two models** (about $0.25). Read every answer, record a verdict per answer, and acknowledge every failure in `adversarial/RESULTS.md`. Change the prompt only for a failure the reading confirms, then re-run.
+5. **Site:** the page renders `profile.json`; route cap; `vercel.json`. *Proof:* `voice/tests/test_ratelimit.py`, and a headless-browser render with 8 projects, 6 not-yet items and no console errors.
+6. **Deploy and the four checks** (spec §14.4). Record each check's result below.
+7. **Pull request** reviewed by a separate agent that did not write the change; fix or answer each finding; merge; tag `portfolio-final`.
+
+### Risks
+| Risk | What we do about it |
+|---|---|
+| The profile overclaims | Evidence pass first; `test_profile.py` keeps labels and evidence honest; the adversarial set fishes for each overclaim. |
+| A check that passes a fabrication | Every question has a fabricated example that must fail its check. |
+| A check that fails a right answer | Every question has a right example that must pass. A person reads every billed answer. |
+| The key leaks or traffic spikes | Its own key with a $5 limit, only in Vercel's environment; the route cap; the four checks. |
+| The function times out on a 4-step loop | `maxDuration` 60 s in `vercel.json`. |
+
+### Proof: the four deploy checks
+Filled in after the deploy, against the live URL.

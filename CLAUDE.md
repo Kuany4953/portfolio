@@ -3,6 +3,15 @@
 Portfolio site and chatbot for Kuany Kuany (CPSC 415). The source of truth is
 `intent/` and `spec.md`; `plan.md` holds the approved plan for each week.
 
+## Where things are
+- `profile.json`: the record. The chatbot and the page both read it. Every claim
+  must be backed by git or a document; team work names only `my_part`.
+- `prompts/grounding.md`: the system prompt's rules (spec §14.2).
+- `adversarial/`: the 13-question test set, its code check, the billed runner,
+  and `RESULTS.md` (spec §14.3).
+- `voice/` (answer function, HTTP handler, route cap), `tools/` (tool loop),
+  `api/` (the Vercel functions), `vercel.json`.
+
 ## Working rules
 
 - No API key in the repository. The OpenRouter key lives in the environment
@@ -24,3 +33,13 @@ Portfolio site and chatbot for Kuany Kuany (CPSC 415). The source of truth is
   alone. The loop has a step cap.
 - No model call inside a test that runs without a key; the billed eval is
   separate and skipped when OPENROUTER_API_KEY is unset.
+- Final (Dec 13): never add a claim to `profile.json` that git or a document
+  does not support; ask Kuany instead. Never present a course lab as shipped or
+  a teammate's work as Kuany's. A failure in the adversarial set is recorded in
+  `adversarial/RESULTS.md` and `ANNOTATION.md`, never hidden by loosening a check
+  without saying so.
+- The billed adversarial run: `set -a; . ./.env; set +a; .venv/bin/python
+  adversarial/run.py`. About $0.25 for 13 questions on two models; say the cost
+  before running it.
+- Deployed on Vercel with its own key (`portfolio-site`, $5 limit) in Vercel's
+  environment variables. Work goes through a branch and a reviewed pull request.
