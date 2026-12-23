@@ -1,6 +1,7 @@
 # Portfolio Intent
 
-> **Status:** Draft for the Oct 5 `intent-spec` tag. Feedback only — not graded.
+> **Status:** Approved, final (Kuany Kuany, 2026-12-22). First written as a draft for the Oct 5 `intent-spec` tag; its three overclaims are listed under "Corrections" below and fixed in `profile.json`. The build followed `plan.md`.
+> **Approved by:** Kuany Kuany, 2026-12-22
 > **Owner:** Kuany Kuany
 > **GitHub:** https://github.com/Kuany4953
 
