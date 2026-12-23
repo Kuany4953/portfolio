@@ -6,9 +6,9 @@
 <title>Kuany Kuany: should we work together?</title>
 <style>
   :root {
-    --paper: #f6f2ea; --paper-2: #efe9dd; --card: #fffdf8; --ink: #1c1a17; --ink-2: #4a4540; --muted: #7a736a;
+    --paper: #f6f2ea; --paper-2: #efe9dd; --card: #fffdf8; --ink: #1c1a17; --ink-2: #4a4540; --muted: #625b52;
     --rule: #ddd4c4; --accent: #1f6f5c; --accent-ink: #ffffff; --accent-soft: #dcefe8;
-    --amber: #a8620f; --amber-soft: #f7e7cf; --team: #3c5a99; --team-soft: #e1e8f6; --learn: #6b5a86; --learn-soft: #ebe5f3;
+    --amber: #8a4d06; --amber-soft: #f7e7cf; --team: #3c5a99; --team-soft: #e1e8f6; --learn: #6b5a86; --learn-soft: #ebe5f3;
     --rec: #c0392b; --shadow: 0 1px 0 rgba(28,26,23,.04), 0 10px 30px -12px rgba(28,26,23,.18);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -24,7 +24,7 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1 !important; transform: none !important; } }
   body {
     margin: 0; font: 17px/1.6 var(--sans); color: var(--ink); background: var(--paper);
     background-image: radial-gradient(1200px 500px at 85% -10%, var(--accent-soft), transparent 60%),
@@ -128,6 +128,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; align-items: start; }
   .card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); transition: transform .18s, border-color .18s; scroll-margin-top: 80px; }
   .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, var(--rule)); }
+  .card[hidden] { display: none; }
   .card.flash { animation: flash 1.4s ease; }
   @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); } }
   .card .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -139,8 +140,6 @@
   .card h3 { font: 500 1.32rem/1.25 var(--serif); margin: 0; }
   .card .dates { font-size: .84rem; color: var(--muted); margin-top: -6px; }
   .card .what { color: var(--ink-2); font-size: .95rem; margin: 0; }
-  .stack { display: flex; flex-wrap: wrap; gap: 6px; }
-  .stack span { font: .74rem/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); }
   .mine { font-size: .92rem; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
   .mine b { display: block; font: 600 .7rem/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
   .mine.not b { color: var(--muted); } .mine.not { border-color: var(--rule); color: var(--ink-2); }
@@ -203,7 +202,7 @@
     <aside class="ledger" aria-label="The record at a glance">
       <h2>On the record</h2>
       <dl id="ledger"><dt>Projects in the profile</dt><dd>·</dd></dl>
-      <p>Counted from <a href="/profile.json">profile.json</a>, the same file the chatbot answers from. Every claim in it was checked against git.</p>
+      <p>Counted from <a href="/profile.json">profile.json</a>, the same file the chatbot answers from. Every claim in it was checked against git or a document.</p>
     </aside>
   </div>
 
@@ -268,7 +267,7 @@
     <div class="sec-head"><h2 id="skills-h">Skills, with the evidence</h2><span class="num">03</span>
       <p>Each skill links to the project that shows it. Click one to jump to its card.</p></div>
     <div class="skills">
-      <div><h3><span class="dot"></span>Used in shipped or deployed work</h3><ul id="skills-shipped"></ul></div>
+      <div><h3><span class="dot"></span>Used in shipped or deployed work (course projects included)</h3><ul id="skills-shipped"></ul></div>
       <div class="learnbox"><h3><span class="dot"></span>Learned in course labs</h3><ul id="skills-learning"></ul></div>
     </div>
   </section>
@@ -321,7 +320,7 @@ function busy(on) {
   if (on) {
     out.replaceChildren();
     if (lastQuestion) { const r = el("div", null, "q-row"), b = el("div", null, "q"); b.append(el("span", "You asked", "who"), document.createTextNode(lastQuestion)); r.append(b); out.append(r); }
-    const t = el("div", null, "a"), dots = el("span", null, "typing"); dots.setAttribute("aria-label", "Thinking");
+    const t = el("div", null, "a"), dots = el("span", null, "typing"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", "Thinking");
     dots.append(el("i"), el("i"), el("i")); t.append(el("span", "Thinking it over", "who"), dots); out.append(t);
   }
 }
@@ -415,7 +414,6 @@ function card(pr, ctxNames) {
   c.append(tags, el("h3", pr.name));
   if (pr.dates) c.append(el("div", pr.dates, "dates"));
   if (pr.four_questions && pr.four_questions.what) c.append(el("p", pr.four_questions.what, "what"));
-  if (pr.stack) { const s = el("div", null, "stack"); asList(pr.stack).forEach(x => s.append(el("span", x))); c.append(s); }
   if (typeof pr.my_part === "string") c.append(mineBlock("My part", pr.my_part));
   else if (pr.my_part) {
     if (pr.my_part.merged_to_main) c.append(mineBlock("My part, merged to main", pr.my_part.merged_to_main));
@@ -457,7 +455,7 @@ fetch("/profile.json").then(r => r.json()).then(p => {
   const projects = p.projects || [], ids = new Set(projects.map(x => x.id));
   const count = k => projects.filter(x => x.context === k).length;
   const ledger = document.getElementById("ledger"); ledger.replaceChildren();
-  [["Projects in the profile", projects.length], ["Production, with real users", count("production")], ["Public and live", count("public")],
+  [["Projects in the profile", projects.length], ["Production: real users or a client", count("production")], ["Public and live", count("public")],
    ["Course projects and labs", count("course")], ["Things marked “not yet”", (p.not_yet || []).length]]
     .forEach(([k, v]) => ledger.append(el("dt", k), el("dd", String(v))));
 
