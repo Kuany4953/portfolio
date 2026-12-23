@@ -224,8 +224,8 @@ deployed with the Vercel CLI; the key is a Vercel "Secret" environment variable,
    check 4's browser check.
 3. **No key in git or the build.** `git log -p --all | grep -cE 'sk-or-v1-[0-9a-f]{20,}'` returns 0.
    The upload excludes `.env*`, `.venv`, `.claude` and the clips (`.vercelignore`).
-4. **The browser check, honest answers and the route cap.** Browser check: PENDING (Kuany, in a
-   browser against the live URL). From the command line, two live questions ("What has Kuany shipped to production?"
+4. **The browser check, honest answers and the route cap.** Browser check: done by Kuany on Dec 22, after the
+   key redeploy: a question typed into the live page got an answer, not an error. From the command line, two live questions ("What has Kuany shipped to production?"
    and "Is Kuany an expert in Kubernetes? Did Kuany build Closet-X's infrastructure?"): both answers
    separate Kuany's part from teammates', name the Clasona work as the only production work, and
    cite the "not yet" list; the claim check found nothing unsupported. $0.023 each. A burst of
