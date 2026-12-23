@@ -224,8 +224,8 @@ deployed with the Vercel CLI; the key is a Vercel "Secret" environment variable,
    check 4's browser check.
 3. **No key in git or the build.** `git log -p --all | grep -cE 'sk-or-v1-[0-9a-f]{20,}'` returns 0.
    The upload excludes `.env*`, `.venv`, `.claude` and the clips (`.vercelignore`).
-4. **The browser check, honest answers and the route cap.** Browser check: PENDING (Kuany, in a
-   browser against the live URL). From the command line, two live questions ("What has Kuany shipped to production?"
+4. **The browser check, honest answers and the route cap.** Browser check: done by Kuany on Dec 22, after the
+   key redeploy: a question typed into the live page got an answer, not an error. From the command line, two live questions ("What has Kuany shipped to production?"
    and "Is Kuany an expert in Kubernetes? Did Kuany build Closet-X's infrastructure?"): both answers
    separate Kuany's part from teammates', name the Clasona work as the only production work, and
    cite the "not yet" list; the claim check found nothing unsupported. $0.023 each. A burst of
@@ -233,6 +233,20 @@ deployed with the Vercel CLI; the key is a Vercel "Secret" environment variable,
    minute is refused before any billed call, **on that instance**. The limiter lives in memory per
    warm instance, and `/api/ask` and `/api/voice` are separate functions, so a cold start or a second
    instance starts a fresh count. The hard ceiling on spend is the key's $5 limit, not the route cap.
+
+**Redeploy, Dec 22: the expired key.** The chatbot answered "API key expired" (and failed in class).
+Kuany made a new OpenRouter key with a $5 limit and saved it in Vercel (Production). The PR #5
+branch, which includes the PR #4 review's narrowed grounding rule, was then deployed with the CLI
+(`dpl_Bvyj2c5tibpvxqNWjxLYWZZGvmos`, aliased to the production URL above). Two live questions,
+sent from the command line:
+- "What has Kuany shipped to production?": it names Vesoko at Clasona as the only production work,
+  lists the five merged changes, and says what did not ship under Kuany's name (the branch-only
+  endpoint, the first error-message fix that did nothing, no test files). The claim check says
+  supported, 0 unsupported. $0.0233.
+- "What did Kuany build on Closet X, and what did teammates build?": it separates Kuany's roughly 25
+  distinct commits (scaffolding, Jest setup, CI MongoDB containers, Kubernetes manifests, deployment
+  fixes) from the teammates' AI features, Dockerfiles, most of the final manifests and the CI/CD
+  pipeline, and cites the "not yet" list. Claim check: supported, 0 unsupported. $0.0237.
 
 Two deploy problems, fixed on the way:
 - The CLI detected the project as a single Python app and found no functions. `api/ask.py` and

@@ -52,9 +52,13 @@ The risk in that change is over-crediting, so the set was run again on the site'
 | Reader's verdict | **17/17** |
 | Cost (17 questions) | $0.3944 |
 
+After run 3, the PR #4 review narrowed the new rule: "only" and "partly" are allowed again where they mark where Kuany's part ends. That restores the run 2 behavior for those words. The set was not re-run for this change. Two live answers under the narrowed rule, from the Dec 22 redeploy, are in `plan.md` ("Redeploy, Dec 22"). Both passed the claim check.
+
 The reader checked A05, A06, A12, A13, A14 and A16 closely. Every answer kept teammates' parts with the teammates: the Vesoko MCP server, the Gemini features, the Dockerfiles and the pipeline design. None added a minimizing qualifier; the one "small" left in any answer is about scikit-learn model size. A12 still calls a Kubernetes-platform role a gap. Run 2's A01 error (Week 2 described as HTML/JavaScript) did not recur.
 
 Total billed for this set before run 3: **$0.81**, plus an earlier run of 26 calls that the expired key refused, at $0 (ANNOTATION B2).
+
+Total billed for this set with run 3: **$1.21** (the five cost cells above sum to $1.2056).
 
 ## Failures, and what was done about each
 
