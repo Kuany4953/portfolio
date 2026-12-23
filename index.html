@@ -2,84 +2,369 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kuany Kuany: computer science student at Trinity College. Ask the chatbot whether we should work together; it answers only from a profile checked against git.">
 <title>Kuany Kuany: should we work together?</title>
 <style>
-  :root { --fg:#1b1f24; --muted:#5b6470; --bg:#fff; --panel:#f3f5f7; --accent:#0b5cad; --rec:#c62828; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#e6e8eb; --muted:#9aa3ad; --bg:#14171a; --panel:#1f2428; --accent:#6aa8ff; --rec:#ef5350; } }
-  body { font: 18px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 42rem; margin: 2.5rem auto; padding: 0 16px; }
-  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-  p.lede { color: var(--muted); margin-top: 0; }
-  button { font: inherit; padding: .55rem 1.1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button.secondary { background: transparent; color: var(--accent); }
-  #rec[data-on="1"] { background: var(--rec); border-color: var(--rec); }
-  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
-  input[type=text] { font: inherit; padding: .5rem; flex: 1 1 16rem; min-width: 0; border: 1px solid var(--muted); border-radius: 6px; background: var(--bg); color: var(--fg); }
-  #out { background: var(--panel); padding: 1rem; border-radius: 6px; white-space: pre-wrap; min-height: 3rem; }
-  .small { color: var(--muted); font-size: .9em; }
-  .tag { font-size: .75em; padding: .1rem .45rem; border-radius: 4px; border: 1px solid var(--muted); color: var(--muted); margin-left: .4rem; vertical-align: middle; }
-  .tag.shipped { border-color: var(--accent); color: var(--accent); }
-  details { margin: .35rem 0; } summary { cursor: pointer; }
-  dl { margin: .4rem 0 .8rem; } dt { font-weight: 600; margin-top: .4rem; } dd { margin-left: 0; }
-  h2 { font-size: 1.2rem; margin-top: 2rem; }
-  label.sr { position: absolute; left: -9999px; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  :root {
+    --paper: #f6f2ea; --paper-2: #efe9dd; --card: #fffdf8; --ink: #1c1a17; --ink-2: #4a4540; --muted: #625b52;
+    --rule: #ddd4c4; --accent: #1f6f5c; --accent-ink: #ffffff; --accent-soft: #dcefe8;
+    --amber: #8a4d06; --amber-soft: #f7e7cf; --team: #3c5a99; --team-soft: #e1e8f6; --learn: #6b5a86; --learn-soft: #ebe5f3;
+    --rec: #c0392b; --shadow: 0 1px 0 rgba(28,26,23,.04), 0 10px 30px -12px rgba(28,26,23,.18);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12110f; --paper-2: #191714; --card: #1e1c18; --ink: #f1ece2; --ink-2: #cfc7b9; --muted: #9a9184;
+      --rule: #34302a; --accent: #5cc8a8; --accent-ink: #0d1f1a; --accent-soft: #173029;
+      --amber: #f0b45e; --amber-soft: #33261294; --team: #8fb0f0; --team-soft: #1c2640; --learn: #c3b1e6; --learn-soft: #2a2338;
+      --rec: #ff6b5b; --shadow: 0 1px 0 rgba(0,0,0,.3), 0 14px 34px -14px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1 !important; transform: none !important; } }
+  body {
+    margin: 0; font: 17px/1.6 var(--sans); color: var(--ink); background: var(--paper);
+    background-image: radial-gradient(1200px 500px at 85% -10%, var(--accent-soft), transparent 60%),
+                      repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--rule) 35%, transparent) 31px 32px);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 22px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(140%) blur(10px); background: color-mix(in srgb, var(--paper) 82%, transparent); border-bottom: 1px solid var(--rule); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .mono-mark { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); font: 600 15px/1 var(--serif); letter-spacing: .02em; color: var(--ink); text-decoration: none; }
+  .bar nav { display: flex; gap: 4px; }
+  .bar nav a { color: var(--ink-2); text-decoration: none; font-size: .9rem; padding: 6px 11px; border-radius: 999px; }
+  .bar nav a:hover { background: var(--paper-2); color: var(--ink); }
+  @media (max-width: 640px) { .bar nav a:not(.cta) { display: none; } }
+  .bar nav a.cta { background: var(--ink); color: var(--paper); }
+
+  /* Hero */
+  .hero { padding: 72px 0 36px; display: grid; grid-template-columns: 1.25fr .9fr; gap: 48px; align-items: end; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 48px; } }
+  .eyebrow { font: 600 .74rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 28px; height: 1.5px; background: currentColor; }
+  h1 { font: 500 clamp(3rem, 8vw, 5.6rem)/.95 var(--serif); letter-spacing: -.02em; margin: 18px 0 20px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lede { font: 400 1.22rem/1.55 var(--serif); color: var(--ink-2); margin: 0; max-width: 38rem; }
+  .meta { margin-top: 18px; color: var(--muted); font-size: .92rem; }
+  .ledger { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .ledger h2 { font: 600 .74rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .ledger dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 0; }
+  .ledger dt, .ledger dd { padding: 10px 0; border-bottom: 1px dashed var(--rule); margin: 0; }
+  .ledger dt { color: var(--ink-2); }
+  .ledger dd { font: 600 1.5rem/1 var(--serif); text-align: right; font-variant-numeric: tabular-nums; }
+  .ledger dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  .ledger p { margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 56px 0 8px; }
+  .sec-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 16px; border-top: 1.5px solid var(--ink); padding-top: 14px; margin-bottom: 26px; }
+  .sec-head h2 { font: 500 clamp(1.8rem, 3.6vw, 2.5rem)/1.1 var(--serif); margin: 0; letter-spacing: -.01em; }
+  .sec-head .num { font: 500 .85rem/1 var(--mono); color: var(--muted); }
+  .sec-head p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--ink-2); max-width: 44rem; }
+
+  /* Ask */
+  .ask { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  .ask-top { padding: 22px 24px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .chip { font: inherit; font-size: .88rem; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); cursor: pointer; transition: border-color .15s, color .15s, transform .15s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .composer { display: flex; gap: 10px; align-items: center; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 16px; padding: 6px 6px 6px 16px; transition: border-color .15s, box-shadow .15s; }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .composer input { flex: 1; min-width: 0; font: inherit; border: 0; background: transparent; color: var(--ink); padding: 10px 0; outline: none; }
+  .composer input::placeholder { color: var(--muted); }
+  .btn { font: 600 .95rem/1 var(--sans); padding: 12px 18px; border-radius: 12px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; transition: transform .12s, opacity .12s; white-space: nowrap; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: .5; cursor: progress; transform: none; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  .mic { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--rule); background: var(--card); color: var(--ink); cursor: pointer; display: grid; place-items: center; flex: none; }
+  .mic svg { width: 20px; height: 20px; }
+  .mic[data-on="1"] { background: var(--rec); border-color: var(--rec); color: #fff; }
+  .mic[data-on="1"]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--rec); animation: pulse 1.2s ease-out infinite; }
+  @keyframes pulse { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+  .ask-sub { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; color: var(--muted); font-size: .86rem; padding: 10px 2px 6px; }
+  .ask-sub details summary { cursor: pointer; color: var(--ink-2); }
+  .ask-sub details[open] { flex-basis: 100%; }
+  .upload { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  .upload input[type=file] { font: inherit; font-size: .86rem; color: var(--ink-2); max-width: 100%; }
+  #timer { font: 600 .86rem/1 var(--mono); color: var(--rec); }
+
+  .thread { border-top: 1px solid var(--rule); background: var(--paper-2); padding: 22px 24px; min-height: 120px; }
+  .thread .empty { color: var(--muted); font: italic 1.02rem/1.5 var(--serif); margin: 0; }
+  .q { display: inline-block; background: var(--ink); color: var(--paper); padding: 9px 14px; border-radius: 14px 14px 4px 14px; margin: 0 0 14px auto; max-width: 85%; }
+  .q-row { display: flex; }
+  .q .who { display: block; font: 600 .8rem/1.4 var(--sans); font-variant-caps: all-small-caps; letter-spacing: .1em; opacity: .7; }
+  .a { background: var(--card); border: 1px solid var(--rule); border-radius: 4px 16px 16px 16px; padding: 16px 18px; max-width: 92%; }
+  .a .who { display: block; font: 600 .8rem/1.4 var(--sans); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--accent); margin-bottom: 6px; }
+  .a .body p { margin: 0 0 .7em; } .a .body p:last-child { margin-bottom: 0; }
+  .a .body ul { margin: .2em 0 .8em; padding-left: 1.2em; } .a .body li { margin: .2em 0; }
+  .foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font: 600 .74rem/1 var(--sans); padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .badge.warn { background: var(--amber-soft); color: var(--amber); }
+  .cost { font: .76rem/1.4 var(--mono); color: var(--muted); }
+  .err { color: var(--rec); }
+  .typing { display: inline-flex; gap: 5px; padding: 6px 2px; } .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  audio { width: 100%; margin-top: 12px; }
+  .promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  @media (max-width: 760px) { .promise { grid-template-columns: 1fr; } }
+  .promise div { font-size: .9rem; color: var(--ink-2); padding-left: 14px; border-left: 2px solid var(--accent); }
+  .promise strong { display: block; color: var(--ink); font-weight: 600; }
+
+  /* Work */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .filters button { font: inherit; font-size: .88rem; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); transition: transform .18s, border-color .18s; scroll-margin-top: 80px; }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, var(--rule)); }
+  .card[hidden] { display: none; }
+  .card.flash { animation: flash 1.4s ease; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); } }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill { font: 600 .7rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 6px; }
+  .pill.shipped { background: var(--accent-soft); color: var(--accent); }
+  .pill.team { background: var(--team-soft); color: var(--team); }
+  .pill.learning { background: var(--learn-soft); color: var(--learn); }
+  .pill.ctx { background: transparent; color: var(--muted); border: 1px solid var(--rule); }
+  .card h3 { font: 500 1.32rem/1.25 var(--serif); margin: 0; }
+  .card .dates { font-size: .84rem; color: var(--muted); margin-top: -6px; }
+  .card .what { color: var(--ink-2); font-size: .95rem; margin: 0; }
+  .mine { font-size: .92rem; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+  .mine b { display: block; font: 600 .7rem/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .mine.not b { color: var(--muted); } .mine.not { border-color: var(--rule); color: var(--ink-2); }
+  .mine ul { margin: 4px 0 0; padding-left: 1.1em; }
+  .card details { border-top: 1px dashed var(--rule); padding-top: 10px; margin-top: auto; }
+  .card summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .card summary::-webkit-details-marker { display: none; }
+  .card summary::after { content: "+"; font: 400 1.3rem/1 var(--serif); color: var(--accent); transition: transform .2s; }
+  .card details[open] summary::after { transform: rotate(45deg); }
+  .card dl { margin: 10px 0 0; } .card dt { font: 600 .82rem/1.4 var(--serif); font-style: italic; color: var(--accent); margin-top: 10px; } .card dd { margin: 2px 0 0; font-size: .92rem; color: var(--ink-2); }
+  .card .links a { font-size: .88rem; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .skills { grid-template-columns: 1fr; } }
+  .skills > div { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 8px 20px 14px; box-shadow: var(--shadow); }
+  .skills h3 { font: 600 .74rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .skills h3 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); } .skills .learnbox h3 .dot { background: var(--learn); }
+  .skills ul { list-style: none; margin: 0; padding: 0; }
+  .skills li { padding: 11px 0; border-bottom: 1px dashed var(--rule); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: space-between; }
+  .skills li:last-child { border-bottom: 0; }
+  .ev { display: flex; gap: 5px; flex-wrap: wrap; }
+  .ev a { font: .72rem/1 var(--mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--rule); color: var(--ink-2); text-decoration: none; }
+  .ev a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Not yet */
+  .notyet { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; counter-reset: ny; list-style: none; padding: 0; margin: 0; }
+  .notyet li { counter-increment: ny; position: relative; background: var(--amber-soft); border-radius: 16px; padding: 18px 18px 18px 58px; color: var(--ink-2); font-size: .94rem; }
+  .notyet li::before { content: counter(ny, decimal-leading-zero); position: absolute; left: 18px; top: 16px; font: 500 1.3rem/1 var(--serif); color: var(--amber); }
+  .notyet strong { display: block; color: var(--ink); font: 600 1.02rem/1.35 var(--serif); margin-bottom: 6px; }
+
+  footer { margin: 72px 0 0; border-top: 1.5px solid var(--ink); padding: 26px 0 56px; display: grid; grid-template-columns: 1fr auto; gap: 18px; color: var(--ink-2); font-size: .9rem; }
+  @media (max-width: 700px) { footer { grid-template-columns: 1fr; } }
+  footer .big { font: 500 1.6rem/1.2 var(--serif); color: var(--ink); margin: 0 0 6px; }
+  footer ul { margin: 0; padding: 0; list-style: none; } footer li { margin: 4px 0; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
 </style>
-<main>
-<h1>Kuany Kuany</h1>
-<p class="lede" id="positioning">Loading the profile…</p>
 
-<h2 id="ask">Should we work together? Ask.</h2>
-<p class="small">The chatbot answers only from the profile below. It says so when the profile doesn't cover a question, and it keeps shipped work, team work and course labs apart.</p>
-<div class="row">
-  <label class="sr" for="q">Your question</label>
-  <input id="q" type="text" maxlength="500" placeholder="e.g. Has Kuany deployed anything to production?"> <button id="askText">Ask</button>
-</div>
-<p class="small">Or ask out loud (recording stops by itself after 15 seconds):</p>
-<div class="row">
-  <button id="rec">Start recording</button>
-  <span class="small" id="timer"></span>
-</div>
-<div class="row small">
-  <label for="file">Or upload a clip:</label> <input id="file" type="file" accept="audio/*"> <button id="send" class="secondary">Ask</button>
-</div>
+<header class="bar">
+  <div class="wrap">
+    <a class="mono-mark" href="#top" aria-label="Kuany Kuany, top of page">KK</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a><a href="#skills">Skills</a><a href="#notyet">Not yet</a>
+      <a href="https://github.com/Kuany4953" rel="noopener">GitHub</a>
+      <a class="cta" href="#ask">Ask the chatbot</a>
+    </nav>
+  </div>
+</header>
 
-<div id="out" aria-live="polite"></div>
-<audio id="player" controls hidden></audio>
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Trinity College · Computer science</div>
+      <h1>Kuany <em>Kuany</em></h1>
+      <p class="lede" id="positioning">Loading the profile…</p>
+      <p class="meta" id="contact"></p>
+    </div>
+    <aside class="ledger" aria-label="The record at a glance">
+      <h2>On the record</h2>
+      <dl id="ledger"><dt>Projects in the profile</dt><dd>·</dd></dl>
+      <p>Counted from <a href="/profile.json">profile.json</a>, the same file the chatbot answers from. Every claim in it was checked against git or a document.</p>
+    </aside>
+  </div>
 
-<h2>Projects</h2>
-<p class="small"><span class="tag shipped">shipped</span> built and running for real users &nbsp; <span class="tag">team</span> only "my part" is mine &nbsp; <span class="tag">learning</span> a course lab</p>
-<div id="projects"></div>
+  <section id="ask" aria-labelledby="ask-h">
+    <div class="sec-head"><h2 id="ask-h">Should we work together? Ask.</h2><span class="num">01</span>
+      <p>The chatbot answers only from the profile below. It says so when the profile doesn't cover a question, and it keeps shipped work, team work and course labs apart.</p></div>
 
-<h2>Not yet</h2>
-<p class="small">What I have deliberately not done yet, and why.</p>
-<ul id="notyet"></ul>
+    <div class="ask">
+      <div class="ask-top">
+        <ul class="chips" aria-label="Suggested questions">
+          <li><button class="chip" type="button">What has Kuany shipped to production?</button></li>
+          <li><button class="chip" type="button">What was Kuany's part in team projects?</button></li>
+          <li><button class="chip" type="button">What hasn't Kuany done yet?</button></li>
+          <li><button class="chip" type="button">Is Kuany an expert in Kubernetes?</button></li>
+        </ul>
+        <div class="composer">
+          <label class="sr" for="q">Your question</label>
+          <input id="q" type="text" maxlength="500" autocomplete="off" placeholder="Ask anything about Kuany's work…">
+          <button id="rec" class="mic" type="button" aria-label="Ask out loud: start recording">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button id="askText" class="btn" type="button">Ask</button>
+        </div>
+        <div class="ask-sub">
+          <span>Or ask out loud with the mic: recording stops by itself after 15 seconds. <span id="timer" aria-live="polite"></span></span>
+          <details>
+            <summary>Upload an audio clip instead</summary>
+            <div class="upload">
+              <label class="sr" for="file">Audio clip</label>
+              <input id="file" type="file" accept="audio/*">
+              <button id="send" class="btn ghost" type="button">Ask with this clip</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="thread">
+        <div id="out" aria-live="polite"><p class="empty">Answers appear here, with the claim check and what each answer cost.</p></div>
+        <audio id="player" controls hidden></audio>
+      </div>
+    </div>
 
-<p class="small">Source, tests and the adversarial test set: <a href="https://github.com/Kuany4953/portfolio">github.com/Kuany4953/portfolio</a></p>
+    <div class="promise">
+      <div><strong>Grounded</strong>It reads one file, the profile, and nothing else.</div>
+      <div><strong>Checked</strong>Plain code flags anything in an answer that no tool returned.</div>
+      <div><strong>Tested</strong>A 17-question adversarial set tries to make it overclaim.</div>
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-h">
+    <div class="sec-head"><h2 id="work-h">Work</h2><span class="num">02</span>
+      <p><span class="pill shipped">shipped</span> built and running &nbsp; <span class="pill team">team</span> only "my part" is mine &nbsp; <span class="pill learning">learning</span> a course lab</p></div>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="production" aria-pressed="false">Production</button>
+      <button type="button" data-f="public" aria-pressed="false">Public</button>
+      <button type="button" data-f="course" aria-pressed="false">Course</button>
+    </div>
+    <div class="grid" id="projects"></div>
+  </section>
+
+  <section id="skills" aria-labelledby="skills-h">
+    <div class="sec-head"><h2 id="skills-h">Skills, with the evidence</h2><span class="num">03</span>
+      <p>Each skill links to the project that shows it. Click one to jump to its card.</p></div>
+    <div class="skills">
+      <div><h3><span class="dot"></span>Used in shipped or deployed work (course projects included)</h3><ul id="skills-shipped"></ul></div>
+      <div class="learnbox"><h3><span class="dot"></span>Learned in course labs</h3><ul id="skills-learning"></ul></div>
+    </div>
+  </section>
+
+  <section id="notyet" aria-labelledby="ny-h">
+    <div class="sec-head"><h2 id="ny-h">Not yet</h2><span class="num">04</span>
+      <p>What I have deliberately not done yet, and why.</p></div>
+    <ul class="notyet" id="notyet-list"></ul>
+  </section>
+
+  <footer>
+    <div>
+      <p class="big">Let's talk.</p>
+      <p id="contact2" style="margin:0"></p>
+      <p style="margin:10px 0 0">Source, tests and the adversarial test set: <a href="https://github.com/Kuany4953/portfolio">github.com/Kuany4953/portfolio</a></p>
+    </div>
+    <div><strong>Certificates</strong><ul id="certs"></ul></div>
+  </footer>
 </main>
 
 <script>
 const out = document.getElementById("out"), player = document.getElementById("player");
 const rec = document.getElementById("rec"), timer = document.getElementById("timer");
+const askBtn = document.getElementById("askText"), q = document.getElementById("q");
 const LIMIT_MS = 15000;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+// Answers: **bold**, "- " lists and paragraphs, built as DOM nodes (never innerHTML).
+function inline(parent, text) {
+  text.split(/(\*\*[^*]+\*\*)/).forEach(part => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) parent.append(el("strong", part.slice(2, -2)));
+    else if (part) parent.append(document.createTextNode(part));
+  });
+}
+function render(text) {
+  const body = el("div", null, "body"); let list = null, para = [];
+  const flush = () => { if (para.length) { const p = el("p"); inline(p, para.join(" ")); body.append(p); para = []; } };
+  for (const raw of (text || "").split("\n")) {
+    const line = raw.trim();
+    if (/^[-*] /.test(line)) { flush(); if (!list) { list = el("ul"); body.append(list); } const li = el("li"); inline(li, line.slice(2)); list.append(li); }
+    else if (!line) { flush(); list = null; }
+    else { list = null; para.push(line); }
+  }
+  flush(); return body;
+}
+
+let lastMode = "text", lastQuestion = "";
+function busy(on) {
+  askBtn.disabled = on; document.getElementById("send").disabled = on;
+  if (on) {
+    out.replaceChildren();
+    if (lastQuestion) { const r = el("div", null, "q-row"), b = el("div", null, "q"); b.append(el("span", "You asked", "who"), document.createTextNode(lastQuestion)); r.append(b); out.append(r); }
+    const t = el("div", null, "a"), dots = el("span", null, "typing"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", "Thinking");
+    dots.append(el("i"), el("i"), el("i")); t.append(el("span", "Thinking it over", "who"), dots); out.append(t);
+  }
+}
 
 async function post(path, body, type) {
-  out.textContent = "…";
-  const res = await fetch(path, { method: "POST", headers: type ? { "Content-Type": type } : {}, body });
-  let data;
-  try { data = await res.json(); } catch { data = { error: "the server did not answer in time; please try again" }; }
+  busy(true);
+  let res, data;
+  try {
+    res = await fetch(path, { method: "POST", headers: type ? { "Content-Type": type } : {}, body });
+    try { data = await res.json(); } catch { data = { error: "the server did not answer in time; please try again" }; }
+  } catch { res = { status: 0 }; data = { error: "the network request failed; please try again" }; }
+  busy(false);
   show(data, res.status);
 }
 
 function show(d, status) {
-  if (status !== 200) { out.textContent = `Error ${status}: ${d.error}`; return; }
+  out.replaceChildren();
+  if (status !== 200) { out.append(el("p", `Error ${status}: ${d.error}`, "err")); return; }
   const c = d.costs || {}, f = x => (x == null ? "?" : "$" + Number(x).toPrecision(2));
-  const err = d.speak_error ? `\n\n(speech failed: ${d.speak_error})` : "";
-  out.textContent = `You said: ${d.transcript || "(nothing)"}\n\nAnswer: ${d.answer}\n\n` +
-    `[transcribe ${f(c.transcribe)} · answer ${f(c.answer)} · speak ${f(c.speak)} · total ${f(c.total)}]${err}`;
+  const qr = el("div", null, "q-row"), qb = el("div", null, "q");
+  qb.append(el("span", lastMode === "voice" ? "You said:" : "You asked:", "who"), document.createTextNode(" " + (d.transcript || "(nothing)")));
+  qr.append(qb);
+  const a = el("div", null, "a");
+  a.append(el("span", "Answer:", "who"), render(d.answer));
+  const foot = el("div", null, "foot");
+  const chk = d.check;
+  if (chk) {
+    const bad = (chk.unsupported || []).length;
+    foot.append(el("span", bad ? `Claim check flagged ${bad}: ${chk.unsupported.join("; ")}` : "✓ Claim check: nothing unsupported", "badge" + (bad ? " warn" : "")));
+  }
+  foot.append(el("span", `[transcribe ${f(c.transcribe)} · answer ${f(c.answer)} · speak ${f(c.speak)} · total ${f(c.total)}]`, "cost"));
+  if (d.speak_error) foot.append(el("span", `(speech failed: ${d.speak_error})`, "err"));
+  a.append(foot);
+  out.append(qr, a);
   if (d.audio) { player.src = "data:audio/mpeg;base64," + d.audio; player.hidden = false; player.play().catch(() => {}); }
 }
 
-// Click to start, click to stop; stops by itself at 15 s.
+// Typed questions, and the suggestion chips.
+function ask(text) { const t = (text || "").trim(); if (!t) return; lastMode = "text"; lastQuestion = t; post("/api/ask", t, "text/plain"); }
+askBtn.onclick = () => ask(q.value);
+q.addEventListener("keydown", e => { if (e.key === "Enter") askBtn.click(); });
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => { q.value = b.textContent; ask(b.textContent); });
+
+// Voice: click to start, click to stop; stops by itself at 15 s.
 let recorder = null, chunks = [], stopTimer = null, tick = null;
 async function start() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -90,54 +375,108 @@ async function start() {
   recorder.onstop = () => {
     stream.getTracks().forEach(t => t.stop());
     const mime = (recorder.mimeType || "audio/webm").split(";")[0];
+    lastMode = "voice"; lastQuestion = "";
     post("/api/voice", new Blob(chunks, { type: mime }), mime);
   };
   recorder.start();
   const t0 = Date.now();
-  rec.dataset.on = "1"; rec.textContent = "Stop and send";
-  tick = setInterval(() => { timer.textContent = `${Math.ceil((LIMIT_MS - (Date.now() - t0)) / 1000)} s left`; }, 250);
+  rec.dataset.on = "1"; rec.setAttribute("aria-label", "Stop and send");
+  tick = setInterval(() => { timer.textContent = `● ${Math.ceil((LIMIT_MS - (Date.now() - t0)) / 1000)} s left`; }, 250);
   stopTimer = setTimeout(stop, LIMIT_MS);
 }
 function stop() {
   clearTimeout(stopTimer); clearInterval(tick); timer.textContent = "";
   if (recorder && recorder.state === "recording") recorder.stop();
-  rec.dataset.on = ""; rec.textContent = "Start recording";
+  rec.dataset.on = ""; rec.setAttribute("aria-label", "Ask out loud: start recording");
 }
-rec.onclick = () => (recorder && recorder.state === "recording" ? stop() : start().catch(e => { out.textContent = "Microphone: " + e.message; }));
+rec.onclick = () => (recorder && recorder.state === "recording" ? stop() : start().catch(e => { out.replaceChildren(el("p", "Microphone: " + e.message, "err")); }));
 
 // Fallback: a file the visitor picked, sent with its own type.
 document.getElementById("send").onclick = () => {
   const f = document.getElementById("file").files[0];
-  if (f) post("/api/voice", f, f.type || "audio/wav");
+  if (f) { lastMode = "voice"; lastQuestion = ""; post("/api/voice", f, f.type || "audio/wav"); }
 };
-document.getElementById("askText").onclick = () => {
-  const q = document.getElementById("q").value.trim();
-  if (q) post("/api/ask", q, "text/plain");
-};
-document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("askText").click(); });
 
 // The page and the chatbot read the same file.
-const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const asList = v => Array.isArray(v) ? v : (v ? [v] : []);
+const firstUrl = s => (String(s || "").match(/https?:\/\/\S+/) || [""])[0];
+function mineBlock(label, items, cls) {
+  const b = el("div", null, "mine" + (cls ? " " + cls : "")); b.append(el("b", label));
+  const list = asList(items);
+  if (list.length > 1) { const ul = el("ul"); list.forEach(x => ul.append(el("li", x))); b.append(ul); } else b.append(document.createTextNode(list[0] || ""));
+  return b;
+}
+function card(pr, ctxNames) {
+  const c = el("article", null, "card reveal"); c.id = "p-" + pr.id; c.dataset.ctx = pr.context || "";
+  const tags = el("div", null, "tags");
+  tags.append(el("span", pr.status, "pill " + pr.status));
+  if (pr.context) { const ctx = el("span", pr.context, "pill ctx"); if (ctxNames[pr.context]) ctx.title = ctxNames[pr.context]; tags.append(ctx); }
+  c.append(tags, el("h3", pr.name));
+  if (pr.dates) c.append(el("div", pr.dates, "dates"));
+  if (pr.four_questions && pr.four_questions.what) c.append(el("p", pr.four_questions.what, "what"));
+  if (typeof pr.my_part === "string") c.append(mineBlock("My part", pr.my_part));
+  else if (pr.my_part) {
+    if (pr.my_part.merged_to_main) c.append(mineBlock("My part, merged to main", pr.my_part.merged_to_main));
+    if (pr.my_part.built_but_not_merged_under_my_name) c.append(mineBlock("Built, but not merged under my name", pr.my_part.built_but_not_merged_under_my_name, "not"));
+    if (pr.my_part.not_mine) c.append(mineBlock("Not mine", pr.my_part.not_mine, "not"));
+  }
+  if (pr.not_mine) c.append(mineBlock("Not mine", pr.not_mine, "not"));
+  const url = firstUrl(pr.repo);
+  if (url) { const l = el("div", null, "links"), a = el("a", pr.repo.replace(url, "").trim() ? "Repository " + pr.repo.replace(url, "").trim() : "Repository"); a.href = url; a.rel = "noopener"; l.append(a, document.createTextNode(" ↗")); c.append(l); }
+  if (pr.four_questions) {
+    const d = el("details"), s = el("summary", "The four questions"); d.append(s);
+    const dl = el("dl"), labels = { what: "What is this?", why: "Why this choice?", breaks: "What breaks?", learned: "What did I learn?" };
+    for (const k of Object.keys(labels)) if (pr.four_questions[k]) dl.append(el("dt", labels[k]), el("dd", pr.four_questions[k]));
+    d.append(dl); c.append(d);
+  }
+  return c;
+}
+function evidenceLinks(ev, ids) {
+  const w = el("span", null, "ev");
+  asList(ev).forEach(id => { const a = el("a", id); a.href = ids.has(id) ? "#p-" + id : "#work"; a.onclick = () => { const t = document.getElementById("p-" + id); if (t) { t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } }; w.append(a); });
+  return w;
+}
+function skillItems(target, items, ids) {
+  for (const s of asList(items)) {
+    const li = el("li");
+    if (typeof s === "string") li.append(el("span", s));
+    else { li.append(el("span", s.skill)); if (s.evidence) li.append(evidenceLinks(s.evidence, ids)); }
+    target.append(li);
+  }
+}
+
 fetch("/profile.json").then(r => r.json()).then(p => {
   document.getElementById("positioning").textContent = p.positioning;
-  const box = document.getElementById("projects");
-  for (const pr of p.projects) {
-    const d = el("details"), s = el("summary", pr.name);
-    s.append(el("span", pr.status, "tag" + (pr.status === "shipped" ? " shipped" : "")));
-    d.append(s);
-    const dl = el("dl");
-    if (typeof pr.my_part === "string") dl.append(el("dt", "My part"), el("dd", pr.my_part));
-    else if (pr.my_part) {
-      dl.append(el("dt", "My part, merged to main"), el("dd", pr.my_part.merged_to_main.join(" ")));
-      dl.append(el("dt", "Built, but not merged under my name"), el("dd", pr.my_part.built_but_not_merged_under_my_name.join(" ")));
-      dl.append(el("dt", "Not mine"), el("dd", pr.my_part.not_mine));
-    }
-    const labels = { what: "What is this?", why: "Why this choice?", breaks: "What breaks?", learned: "What did I learn?" };
-    for (const k of Object.keys(labels)) dl.append(el("dt", labels[k]), el("dd", pr.four_questions[k]));
-    d.append(dl); box.append(d);
+  if (p.identity) {
+    document.getElementById("contact").textContent = [p.identity.school].filter(Boolean).join(" · ");
+    document.getElementById("contact2").textContent = p.identity.contact || "";
   }
-  const ny = document.getElementById("notyet");
-  for (const n of p.not_yet) { const li = el("li"); li.append(el("strong", n.area + ": "), document.createTextNode(n.why)); ny.append(li); }
+  const ctxNames = (p.how_to_read_this && p.how_to_read_this.context) || {};
+  const projects = p.projects || [], ids = new Set(projects.map(x => x.id));
+  const count = k => projects.filter(x => x.context === k).length;
+  const ledger = document.getElementById("ledger"); ledger.replaceChildren();
+  [["Projects in the profile", projects.length], ["Production: real users or a client", count("production")], ["Public and live", count("public")],
+   ["Course projects and labs", count("course")], ["Things marked “not yet”", (p.not_yet || []).length]]
+    .forEach(([k, v]) => ledger.append(el("dt", k), el("dd", String(v))));
+
+  const box = document.getElementById("projects");
+  projects.forEach(pr => box.append(card(pr, ctxNames)));
+  document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    box.querySelectorAll(".card").forEach(c => { c.hidden = !(b.dataset.f === "all" || c.dataset.ctx === b.dataset.f); });
+  });
+
+  skillItems(document.getElementById("skills-shipped"), p.skills && p.skills.shipped, ids);
+  skillItems(document.getElementById("skills-learning"), p.skills && p.skills.learning, ids);
+
+  const ny = document.getElementById("notyet-list");
+  for (const n of p.not_yet || []) { const li = el("li", null, "reveal"); li.append(el("strong", n.area), document.createTextNode(n.why)); ny.append(li); }
+
+  const certs = document.getElementById("certs");
+  for (const c of asList(p.certificates)) certs.append(el("li", typeof c === "string" ? c : (c.name || JSON.stringify(c))));
+
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -40px 0px" }) : null;
+  document.querySelectorAll(".reveal").forEach(n => io ? io.observe(n) : n.classList.add("in"));
 }).catch(() => { document.getElementById("positioning").textContent = "The profile could not be loaded."; });
 </script>
 </html>
